@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Probability | Chaochen Wang - Be Ambitious</title><link>https://wangcc.me/tags/probability/</link><atom:link href="https://wangcc.me/tags/probability/index.xml" rel="self" type="application/rss+xml"/><description>Probability</description><generator>Hugo Blox Builder (https://hugoblox.com)</generator><language>en-us</language><copyright>© 2017-2026 Chaochen Wang | 王超辰</copyright><lastBuildDate>Wed, 11 Oct 2017 00:00:00 +0000</lastBuildDate><image><url>https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png</url><title>Probability</title><link>https://wangcc.me/tags/probability/</link></image><item><title>正態分佈</title><link>https://wangcc.me/post/normal-distribution/</link><pubDate>Wed, 11 Oct 2017 00:00:00 +0000</pubDate><guid>https://wangcc.me/post/normal-distribution/</guid><description>
+&lt;script src="https://wangcc.me/rmarkdown-libs/header-attrs/header-attrs.js"&gt;&lt;/script&gt;
+&lt;div id="概率密度曲線-probability-density-function-pdf" class="section level3"&gt;
+&lt;h3&gt;概率密度曲線 probability density function， PDF&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;一個隨機連續型變量 &lt;span class="math inline"&gt;\(X\)&lt;/span&gt; 它的性質由一個對應的&lt;strong&gt;概率密度方程 (probability density function, PDF)&lt;/strong&gt; 決定。&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;在給定的範圍區間內，如 &lt;span class="math inline"&gt;\(a\sim b, (a &amp;lt; b)\)&lt;/span&gt;，它的概率滿足:&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;span class="math display"&gt;\[P(a\leqslant X \leqslant b) = \int_a^bf(x)dx\]&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;這個相關的方程，在 &lt;span class="math inline"&gt;\(a\sim b\)&lt;/span&gt; 區間內的積分，就是這個連續變量在這個區間內取值的概率。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre class="r"&gt;&lt;code&gt;# R codes for drawing a standard normal distribution by using ggplot2
+library(ggplot2)
+p &amp;lt;- ggplot(data.frame(x=c(-3,3)), aes(x=x)) +
+stat_function(fun = dnorm)
+p + annotate(&amp;quot;text&amp;quot;, x=2, y=0.3, parse=TRUE, label=&amp;quot;frac(1, sqrt(2*pi)) * e ^(-z^2/2)&amp;quot;) +
+theme(plot.subtitle = element_text(vjust = 1),
+plot.caption = element_text(vjust = 1),
+axis.text.x = element_text(size = 12),
+axis.text.y = element_text(size = 12),
+plot.title = element_text(size = 10, face = &amp;quot;bold&amp;quot;, hjust = 0.5),
+panel.background = element_rect(fill = &amp;quot;ivory&amp;quot;)) +
+labs(title = &amp;quot;Probability density functions \n for standard normal distribution&amp;quot;,
+x = NULL, y = NULL) +
+stat_function(fun = dnorm,
+xlim = c(-1.3,0.4),
+geom = &amp;quot;area&amp;quot;,fill=&amp;quot;#00688B&amp;quot;, alpha= 0.2)&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;img src="https://wangcc.me/post/2017-10-11-normal-distribution_files/figure-html/normal%20distribution%20graph-1.png" width="528" /&gt;&lt;/p&gt;
+&lt;p&gt;注意：整個方程的曲線下面積等於 &lt;span class="math inline"&gt;\(1\)&lt;/span&gt;：
+&lt;span class="math display"&gt;\[\int_{-\infty}^\infty f(x)dx=1\]&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;期望 &lt;span class="math inline"&gt;\(E(X)=\int_{-\infty}^\infty xf(x)dx\)&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;方差 &lt;span class="math inline"&gt;\(Var(X)=\int_{-\infty}^\infty (x-\mu)^2f(x)dx\)&lt;/span&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div id="正態分佈" class="section level3"&gt;
+&lt;h3&gt;正態分佈&lt;/h3&gt;
+&lt;p&gt;如果一組數據服從正態分佈，我們通常用它的期望（或者叫平均值）&lt;span class="math inline"&gt;\(\mu\)&lt;/span&gt;，和它的方差 &lt;span class="math inline"&gt;\(\sigma^2\)&lt;/span&gt;，來描述這組數據。記爲：&lt;/p&gt;
+&lt;p&gt;&lt;span class="math display"&gt;\[X \sim N(\mu, \sigma^2)\]&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;它的概率密度方程可以表述爲：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;span class="math display"&gt;\[f(x)=\frac{1}{\sqrt{2\pi\sigma^2}}exp(-\frac{(x-\mu)^2}{2\sigma^2})\]&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;span class="math inline"&gt;\(E(x) =\mu\)&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;span class="math inline"&gt;\(Var(x)=\sigma^2\)&lt;/span&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div id="標準正態分佈" class="section level3"&gt;
+&lt;h3&gt;標準正態分佈&lt;/h3&gt;
+&lt;p&gt;標準正態分佈的期望（或者均值）爲 &lt;span class="math inline"&gt;\(0\)&lt;/span&gt;，方差爲 &lt;span class="math inline"&gt;\(1\)&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;記爲：&lt;span class="math inline"&gt;\(Z \sim N(0,1)\)&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;它的概率密度方程表述爲：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;span class="math display"&gt;\[\frac{1}{\sqrt{2\pi}}exp(-\frac{z^2}{2})\]&lt;/span&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;它的累積分佈方程 (cumulative distribution function， CDF)，是將概率密度方程 (PDF) 積分以後獲得的方程。通常我們記爲 &lt;span class="math inline"&gt;\(\Phi(z)\)&lt;/span&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;再看一下標準正態分佈的概率密度方程曲線：&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://wangcc.me/post/2017-10-11-normal-distribution_files/figure-html/normal%20distribution%20graph2-1.png" width="528" /&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;95% 的曲線下面積在標準差 standard deviation &lt;span class="math inline"&gt;\(-1.96\sim1.96\)&lt;/span&gt; 之間的區域。&lt;/li&gt;
+&lt;li&gt;而且，&lt;span class="math inline"&gt;\(\phi(-x)=1-\phi(x)\)&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;任何一個正態分佈都可以通過下面的公式，標準化成爲標準正態分佈：&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;span class="math display"&gt;\[Z=\frac{X-\mu}{\sigma}\]&lt;/span&gt;&lt;/p&gt;
+&lt;/div&gt;</description></item><item><title>你會用概率論來賭博嗎？</title><link>https://wangcc.me/post/probability-gambling/</link><pubDate>Sun, 08 Oct 2017 00:00:00 +0000</pubDate><guid>https://wangcc.me/post/probability-gambling/</guid><description>
+&lt;script src="https://wangcc.me/rmarkdown-libs/header-attrs/header-attrs.js"&gt;&lt;/script&gt;
+&lt;p&gt;轉眼我已經進入課程的第二週了，總體來說，我們一半的時間都在電腦房練習 Stata 的數據清理和簡單的描述統計 (descriptive statistics)。從我個人的經驗來說，數據分析的過程，其實一大半的時間是消耗在 data cleaning 上的，即使手頭拿到了所謂的乾淨的數據，到真正要分析的時候就會發現一大堆的問題在裏面，需要重新整理，重新添加標記以使之變得更加讓人類可以讀懂。電腦是機器，他是不管你的數據是否乾淨的。只要你放了數據進去，邏輯還可以，沒有編程上的語法錯誤，它總歸會出來一些報告和結果的。如果就這麼直接用的話，大部分的人就會掉進陷阱。畢竟數據不光會說出事實真相，&lt;strong&gt;更多的情況下還會把真相給掩蓋住了。&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;我的其餘大部分時間都用在了複習高等數學的微積分上了。感覺好似回到了高中時代。其實大學的時候線性代數得分還是接近滿分的。後來多年不用，生疏了。剛打開複習的書的時候，許多微分積分的規則都已經忘記。通過這一週的辛苦練習，終於是找回了一點狀態。如果你也想有空的時候複習以下高中數學知識，這本書可以推薦給你：&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://www.amazon.co.uk/gp/product/0471827223/ref=oh_aui_detailpage_o04_s00?ie=UTF8&amp;amp;psc=1"&gt;Quick Calculus: Short Manual of Self-instruction&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://wangcc.me/img/Selection_070.png" /&gt;&lt;/p&gt;
+&lt;p&gt;上面這本書的內容可以一邊閱讀，一邊練習。實在是複習的一本好書。我花了一週的課餘時間，從頭到尾把裏面的習題和解答全部完成。收穫很大。感覺年輕時的數學思維又開始在大腦裏復甦了。一身輕鬆。&lt;/p&gt;
+&lt;p&gt;下面想介紹一下上週學習的概率的基礎問題。&lt;/p&gt;
+&lt;div id="首先是最基礎的三個概率的公理" class="section level3"&gt;
+&lt;h3&gt;首先是最基礎的&lt;strong&gt;三個概率的公理&lt;/strong&gt;：&lt;/h3&gt;
+&lt;ol style="list-style-type: decimal"&gt;
+&lt;li&gt;對於任意事件 &lt;span class="math inline"&gt;\(A\)&lt;/span&gt;，它發生的概率 &lt;span class="math inline"&gt;\(P(A)\)&lt;/span&gt; 滿足這樣的不等式： &lt;span class="math inline"&gt;\(0 \leqslant P(A) \leqslant 1\)&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;span class="math inline"&gt;\(P(\Omega)=1\)&lt;/span&gt; , &lt;span class="math inline"&gt;\(\Omega\)&lt;/span&gt; 是全樣本空間 (total sample space)&lt;/li&gt;
+&lt;li&gt;對於互斥（相互獨立）的事件 &lt;span class="math inline"&gt;\(A_1, A_2, \dots, A_n\)&lt;/span&gt; 有如下的等式關係： &lt;span class="math inline"&gt;\(P(A_1\cup A_2 \cup \cdots \cup A_n)=P(A_1)+P(A_2)+\cdots+P(A_n)\)&lt;/span&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;你是不是覺得上面三條公理都是&lt;strong&gt;廢話&lt;/strong&gt;。
+不用擔心，我也是這麼覺得的。因爲所有人都認同的道理，才能成爲公理 (axiom)，因爲它們是不需要證明的自然而然形成的人人都接受的觀念。&lt;code&gt;(axiom: a saying that is widely accepted on its own merits; its truth is assumed to be self-evident)&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;然而，正是這樣顯而易見的道理，確是拿來建築理論的基石，千萬不能小看了他們。例如，我們看下面這個看似也應該成爲公理的公式，你能證明嗎：&lt;/p&gt;
+&lt;p&gt;&lt;span class="math inline"&gt;\(P(A_1\cup A_2) = P(A_1) + P(A_2) - P(A_1 \cap A_2)\)&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://wangcc.me/img/venngram.png" /&gt;&lt;/p&gt;
+&lt;div id="證明" class="section level4"&gt;
+&lt;h4&gt;證明：&lt;/h4&gt;
+&lt;p&gt;先考慮 &lt;span class="math inline"&gt;\(A_1 \cup A_2\)&lt;/span&gt; 是什麼（拆分成三個互斥事件）&lt;/p&gt;
+&lt;p&gt;&lt;span class="math inline"&gt;\(A_1 \cup A_2 = (A_1\cap \bar{A_2})\cup(\bar{A_1}\cap A_2)\cup(A_1\cap A_2)\)&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;運用上面的公理&lt;del&gt;2&lt;/del&gt; 3&lt;/p&gt;
+&lt;p&gt;&lt;span class="math inline"&gt;\(\therefore P(A_1 \cup A_2) = P(A_1\cap \bar{A_2}) + P(\bar{A_1}\cap A_2) + P(A_1\cap A_2) \;\;\;\;\;\;(1)\)&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;再考慮 &lt;span class="math inline"&gt;\(A_1=(A_1\cap A_2)\cup(A_1\cap\bar{A_2})\)&lt;/span&gt; 繼續拆分成兩個互斥事件&lt;/p&gt;
+&lt;p&gt;&lt;span class="math inline"&gt;\(\therefore P(A_1)=P(A_1\cap A_2)+P(A_1\cap\bar{A_2})\)&lt;/span&gt; 整理一下：&lt;/p&gt;
+&lt;p&gt;&lt;span class="math inline"&gt;\(P(A_1\cap\bar{A_2})=P(A_1)-P(A_1\cap A_2)\)&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;同理可得: &lt;span class="math inline"&gt;\(P(\bar{A_1}\cap A_2)=P(A_2)-P(A_1\cap A_2)\)&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;代入上面第(1)式可得：&lt;/p&gt;
+&lt;p&gt;&lt;span class="math inline"&gt;\(P(A_1 \cup A_2) =P(A_1)-P(A_1\cap A_2)\\ \;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;+P(A_2)-P(A_1\cap A_2)\\ \;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;+P(A_1\cap A_2)\\ \;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;\;=P(A_1) + P(A_2) - P(A_1 \cap A_2)\)&lt;/span&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="條件概率-conditional-probability" class="section level3"&gt;
+&lt;h3&gt;條件概率 Conditional probability&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;span class="math inline"&gt;\(P(A|S)=\frac{P(A\cap S)}{P(S)}\)&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;&lt;span class="math inline"&gt;\(P(A\cap S) = P(A|S)P(S)\)&lt;/span&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div id="獨立-independence-的定義" class="section level3"&gt;
+&lt;h3&gt;獨立 (independence) 的定義&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;兩個事件定義爲互爲獨立時 (&lt;span class="math inline"&gt;\(A\)&lt;/span&gt; and &lt;span class="math inline"&gt;\(B\)&lt;/span&gt; are said to be independent &lt;strong&gt;if and only if&lt;/strong&gt;)
+&lt;span class="math display"&gt;\[P(A\cap B)=P(A)P(B)\]&lt;/span&gt;&lt;/li&gt;
+&lt;li&gt;因爲從條件概率的概念我們已知&lt;br&gt; &lt;span class="math inline"&gt;\(P(A\cap B) = P(A|B)P(B)\)&lt;/span&gt; &lt;br&gt;所以&lt;span class="math inline"&gt;\(P(A|B)=P(A)\)&lt;/span&gt; 即：事件 &lt;span class="math inline"&gt;\(B\)&lt;/span&gt; 無法提供事件 &lt;span class="math inline"&gt;\(A\)&lt;/span&gt; 的任何有效訊息 (&lt;strong&gt;&lt;span class="math inline"&gt;\(A, B\)&lt;/span&gt; 互相獨立&lt;/strong&gt;)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;div id="賭博問題" class="section level2"&gt;
+&lt;h2&gt;賭博問題&lt;/h2&gt;
+&lt;p&gt;終於來到本次話題的重點了。我要扣題了哦。語文老師快在此加分。&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://wangcc.me/img/Selection_071.png" /&gt;&lt;/p&gt;
+&lt;p&gt;假設你在一個電視遊戲節目。有上圖一樣的三扇門。其中一扇門後面有一輛保時捷，另兩扇門後面則是(味道奇特的)山羊。遊戲規則是主持人會讓你先選擇其中一扇門（先不打開你選的這扇門）。主持人隨後打開另外兩扇門中的一扇沒有保時捷的門。主持人問你，你要堅持選擇之前選中的那扇門，還是要改變主意換一扇門去猜是否可以猜中保時捷。
+請問，堅持選擇之前選中的門猜中保時捷的概率高，還是主持人打開一扇門以後改變主意猜中保時捷的概率更高呢？&lt;/p&gt;
+&lt;p&gt;答案明天揭曉。&lt;/p&gt;
+&lt;/div&gt;</description></item></channel></rss>

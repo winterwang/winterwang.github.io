@@ -1,0 +1,617 @@
+<!doctype html><html lang=en-us dir=ltr data-wc-theme-default=system><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=generator content="Hugo Blox Builder 0.9.0"><meta name=author content="王　超辰 - Chaochen Wang"><meta name=description content="Rstan 學習筆記 Chapter 8"><link rel=alternate hreflang=en-us href=https://wangcc.me/post/multilevel-model-rstan/><link rel=stylesheet href=/css/themes/blue.min.css>
+    
+
+  
+  
+  
+  
+  
+  
+  
+    
+      
+        <link rel="stylesheet" href="/css/_entry.3a3ac06c18f4ad4762d6252ec8cf1084d509f550e4d6d16bd36e82ef188a1947.css" integrity="sha256-OjrAbBj0rUdi1iUuyM8QhNUJ9VDk1tFr026C7xiKGUc=" crossorigin="anonymous">
+      
+    
+  
+
+
+  
+<script src=/js/hb-head.min.4f709a77731090398c609176d6a8ca70c152ef89185db97631774ffe9011d746.js integrity="sha256-T3Cad3MQkDmMYJF21qjKcMFS74kYXbl2MXdP/pAR10Y=" crossorigin=anonymous></script><script>if(location.origin==="https://wangcc.me"){const t="G-8M88CLZG2D";window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config",t,{page_location:location.origin+location.pathname,page_referrer:"",allow_google_signals:!1,allow_ad_personalization_signals:!1});const e=document.createElement("script");e.async=!0,e.referrerPolicy="no-referrer",e.src="https://www.googletagmanager.com/gtag/js?id="+t,document.head.appendChild(e)}</script><link rel=icon type=image/png href=/media/icon_hu_ae00d4fa75888e87.png><link rel=apple-touch-icon type=image/png href=/media/icon_hu_5c952c875d8fd6ef.png><link rel=canonical href=https://wangcc.me/post/multilevel-model-rstan/><meta property="twitter:card" content="summary"><meta property="og:site_name" content="Chaochen Wang - Be Ambitious"><meta property="og:url" content="https://wangcc.me/post/multilevel-model-rstan/"><meta property="og:title" content="等級線性回歸模型的 Rstan 貝葉斯實現 | Chaochen Wang - Be Ambitious"><meta property="og:description" content="Rstan 學習筆記 Chapter 8"><meta property="og:image" content="https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png"><meta property="twitter:image" content="https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png"><meta property="og:locale" content="en-us"><meta property="article:published_time" content="2019-08-16T00:00:00+00:00"><meta property="article:modified_time" content="2019-08-16T00:00:00+00:00"><title>等級線性回歸模型的 Rstan 貝葉斯實現 | Chaochen Wang - Be Ambitious</title><style>@font-face{font-family:inter var;font-style:normal;font-weight:100 900;font-display:swap;src:url(/dist/font/Inter.var.woff2)format(woff2)}</style><script defer src=/js/hugo-blox-en.min.7a2f49327757dacc92e41276f49533fb0a727d7f46d2719ef5a483d66942de13.js integrity="sha256-ei9JMndX2syS5BJ29JUz+wpyfX9G0nGe9aSD1mlC3hM="></script><style>:root{scroll-padding-top:var(--hb-header-offset,5.5rem)}body{padding-top:var(--hb-header-offset,5.5rem);transition:padding-top .2s ease}#site-header.header{position:fixed!important;top:0;left:0;right:0;z-index:999;width:100%;backdrop-filter:blur(6px);background-color:rgba(255,255,255,.97);box-shadow:0 10px 30px rgba(15,23,42,5%)}.dark #site-header.header{background-color:rgba(24,24,27,.97);box-shadow:0 10px 30px rgba(15,23,42,.45)}.resume-biography .bio-text{max-width:min(960px,90vw);margin-left:auto;margin-right:auto}@media(max-width:768px){.resume-biography .bio-text{max-width:100%;padding-left:1rem;padding-right:1rem}}.back-to-top{position:fixed;bottom:1.5rem;right:1.5rem;display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:9999px;border:none;color:#fff;background:linear-gradient(160deg,var(--color-primary-600,#2563eb),var(--color-primary-500,#3b82f6));box-shadow:0 10px 30px rgba(15,23,42,.25);cursor:pointer;opacity:0;pointer-events:none;z-index:1100;transition:opacity .2s ease,transform .2s ease}.back-to-top:hover{transform:translateY(-3px)}.back-to-top.show{opacity:1;pointer-events:auto}.dark .back-to-top{background:linear-gradient(160deg,var(--color-primary-500,#3b82f6),var(--color-primary-400,#60a5fa));box-shadow:0 10px 30px rgba(15,23,42,.45)}@media(max-width:640px){.back-to-top{bottom:1rem;right:1rem;width:2.75rem;height:2.75rem}}.contact-form{margin-top:1.5rem}.contact-form label{display:block;margin-bottom:.5rem;font-weight:600}.contact-form input,.contact-form textarea{width:100%;margin-bottom:1rem;padding:.75rem 1rem;border-radius:.75rem;border:1px solid rgba(148,163,184,.5);background-color:rgba(255,255,255,.9);color:#0f172a;transition:border-color .2s ease,box-shadow .2s ease}.contact-form input:focus,.contact-form textarea:focus{border-color:var(--color-primary-500,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.2);outline:none}.dark .contact-form input,.dark .contact-form textarea{background-color:rgba(17,24,39,.85);border-color:rgba(100,116,139,.5);color:#f8fafc}.dark .contact-form input:focus,.dark .contact-form textarea:focus{border-color:var(--color-primary-400,#60a5fa);box-shadow:0 0 0 3px rgba(96,165,250,.25)}.contact-form button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:9999px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--color-primary-600,#2563eb),var(--color-primary-500,#3b82f6));border:none;cursor:pointer;transition:transform .2s ease,opacity .2s ease}.contact-form button:hover{transform:translateY(-2px);opacity:.95}.contact-form button:active{transform:translateY(0);opacity:1}.contact-form+p{margin-top:.75rem;font-size:.9rem;color:rgba(100,116,139,.9)}.dark .contact-form+p{color:rgba(148,163,184,.9)}.support-options{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1.5rem;margin:1.25rem 0}.support-option{flex:0 1 160px}.support-option-title{margin:0 0 .5rem;font-weight:600}.support-option-note{margin:.5rem 0 0;font-size:.85rem;color:rgba(100,116,139,.9)}.dark .support-option-note{color:rgba(148,163,184,.9)}.paypal-qr-code{width:160px;max-width:100%;height:auto}.wechat-qr-code{width:160px;max-width:100%;height:auto}.paypal-support-button{display:inline-block;margin:0}</style><script>document.addEventListener("DOMContentLoaded",function(){const e=document.getElementById("site-header");if(e){const t=()=>{const t=e.offsetHeight;document.documentElement.style.setProperty("--hb-header-offset",`${t}px`),document.body.style.paddingTop=`${t}px`};t(),window.addEventListener("resize",t,{passive:!0})}const t=(new Date).getFullYear();document.querySelectorAll("[data-footer-year]").forEach(e=>{e.textContent=t})})</script></head><body class="dark:bg-hb-dark dark:text-white page-wrapper" id=top><div id=page-bg></div><div class=page-header><header id=site-header class=header><nav class="navbar px-3 flex justify-start"><div class="order-0 h-full"><a class=navbar-brand href=/ title="Chaochen Wang - Be Ambitious"></a></div><input id=nav-toggle type=checkbox class=hidden>
+<label for=nav-toggle class="order-3 cursor-pointer flex items-center lg:hidden text-dark dark:text-white lg:order-1"><svg id="show-button" class="h-6 fill-current block" viewBox="0 0 20 20"><title>Open Menu</title><path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0V0z"/></svg>
+<svg id="hide-button" class="h-6 fill-current hidden" viewBox="0 0 20 20"><title>Close Menu</title><polygon points="11 9 22 9 22 11 11 11 11 22 9 22 9 11 -2 11 -2 9 9 9 9 -2 11 -2" transform="rotate(45 10 10)"/></svg></label><ul id=nav-menu class="navbar-nav order-3 hidden lg:flex w-full pb-6 lg:order-1 lg:w-auto lg:space-x-2 lg:pb-0 xl:space-x-8 justify-start"><li class=nav-item><a class=nav-link href=/#about>Home</a></li><li class=nav-item><a class=nav-link href=/#posts>Posts</a></li><li class=nav-item><a class=nav-link href=/#projects>Projects</a></li><li class=nav-item><a class=nav-link href=/#publications>Publications</a></li><li class=nav-item><a class=nav-link href=/#teaching>Teaching</a></li><li class=nav-item><a class=nav-link href=/learning/>I’m Learning</a></li><li class=nav-item><a class=nav-link href=/#slides>Slides</a></li><li class=nav-item><a class=nav-link href=/#contact>Contact</a></li></ul><div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0"><div class="px-3 text-black hover:text-primary-700 dark:text-white dark:hover:text-primary-300
+[&.active]:font-bold [&.active]:text-black/90 dark:[&.active]:text-white"><button class="theme-toggle mt-1" accesskey=t title=appearance>
+<svg id="moon" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="block dark:hidden"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg id="sun" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden dark:block"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div></nav></header></div><div class="page-body my-10"><div class="mx-auto flex max-w-screen-xl"><nav class="hb-toc order-last hidden w-64 shrink-0 xl:block print:hidden px-4" aria-label="table of contents"></nav><article class="w-full break-words flex min-h-[calc(100vh-var(--navbar-height))] min-w-0 justify-center pb-8 pr-[calc(env(safe-area-inset-right)-1.5rem)]"><main class="w-full min-w-0 max-w-6xl px-6 pt-4 md:px-12"><h1 class="mt-2 text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100">等級線性回歸模型的 Rstan 貝葉斯實現</h1><div class="mt-4 mb-16"><div class="text-gray-500 dark:text-gray-300 text-sm flex items-center flex-wrap gap-y-2"><span class=mr-1>Aug 16, 2019</span>
+<span class=mx-1>·</span>
+<span class=mx-1>19 min read</span></div><div class=mt-3></div></div><div class="prose prose-slate lg:prose-xl dark:prose-invert"><script src=/rmarkdown-libs/header-attrs/header-attrs.js></script><div id=TOC><ul><li><a href=#多層等級線性回歸模型混合效應模型-multilevelmixed-effect-regression-model>多層(等級)線性回歸模型/混合效應模型 multilevel/mixed effect regression model</a><ul><li><a href=#適用於等級線性回歸模型的數據>適用於等級線性回歸模型的數據</a></li><li><a href=#確認數據分佈>確認數據分佈</a></li><li><a href=#如果不考慮組間公司間差異>如果不考慮組間(公司間)差異</a></li><li><a href=#如果要考慮組間差異>如果要考慮組間差異</a></li></ul></li><li><a href=#等級線性回歸的貝葉斯實現>等級線性回歸的貝葉斯實現</a><ul><li><a href=#模型機制-mechanism>模型機制 mechanism</a></li></ul></li></ul></div><div id=多層等級線性回歸模型混合效應模型-multilevelmixed-effect-regression-model class="section level2"><h2>多層(等級)線性回歸模型/混合效應模型 multilevel/mixed effect regression model</h2><p>關於等級線性回歸的基本知識和概念，請參考<a href=https://wangcc.me/LSHTMlearningnote/Hierarchical.html>讀書筆記58-60章節</a>。簡單來說，等級線性回歸通過給數據內部可能存在或者已知存在的結構或者層級增加隨機截距或者隨機斜率的方式來輔助解釋組間差異和組內的差異。</p><div id=適用於等級線性回歸模型的數據 class="section level3"><h3>適用於等級線性回歸模型的數據</h3><p>本章節使用的數據是四家大公司40名社員的年齡和年收入數據：</p><pre class=r><code>d &lt;- read.csv(file=&#39;../../static/files/data-salary-2.txt&#39;)
+d</code></pre><pre><code>##     X   Y KID
+## 1   7 457   1
+## 2  10 482   1
+## 3  16 518   1
+## 4  25 535   1
+## 5   5 427   1
+## 6  25 603   1
+## 7  26 610   1
+## 8  18 484   1
+## 9  17 508   1
+## 10  1 380   1
+## 11  5 453   1
+## 12  4 391   1
+## 13 19 559   1
+## 14 10 453   1
+## 15 21 517   1
+## 16 12 553   2
+## 17 17 653   2
+## 18 22 763   2
+## 19  9 538   2
+## 20 18 708   2
+## 21 21 740   2
+## 22  6 437   2
+## 23 15 646   2
+## 24  4 422   2
+## 25  7 444   2
+## 26 10 504   2
+## 27  2 376   2
+## 28 15 522   3
+## 29 27 623   3
+## 30 14 515   3
+## 31 18 542   3
+## 32 20 529   3
+## 33 18 540   3
+## 34 11 411   3
+## 35 26 666   3
+## 36 22 641   3
+## 37 25 592   3
+## 38 28 722   4
+## 39 24 726   4
+## 40 22 728   4</code></pre><ul><li><code>X</code>: 社員年齡減去23獲得的數據（23歲是大部分人大學畢業入職時的年齡）</li><li><code>Y</code>: 年收入（萬日元）</li><li><code>KID</code>: 公司編號</li></ul><p>我們認爲，年收入 <code>Y</code>，是基本平均年收入和隨機誤差（服從均值爲零，方差是 <span class="math inline">\(\sigma^2\)</span> 的正態分佈）之和。且基本平均年收入和年齡成正比（年功序列型企業）。但是呢，因爲不同的公司入職時的基本收入可能不同，且可能隨着年齡增加而增長薪水的速度可能也不一樣。那麼由於不同公司所造成的差異，可以被認爲是組間差異。</p></div><div id=確認數據分佈 class="section level3"><h3>確認數據分佈</h3><p>這次分析的目的是要瞭解「每個公司<code>KID</code>內隨着年齡的增加而增長的薪水幅度是多少」，那麼我們要在結果報告中體現的就是每家公司的基本年收入，新入職時的年收入，以及隨着年齡增長而上升的薪水的事後分佈。</p><p>我們先來看把四家公司職員放在一起時的整體圖形：</p><pre class=r><code>library(ggplot2)
+
+d$KID &lt;- as.factor(d$KID)
+res_lm &lt;- lm(Y ~ X, data=d)
+coef &lt;- as.numeric(res_lm$coefficients)
+
+p &lt;- ggplot(d, aes(X, Y, shape=KID))
+p &lt;- p + theme_bw(base_size=18)
+p &lt;- p + geom_abline(intercept=coef[1], slope=coef[2], size=2, alpha=0.3)
+p &lt;- p + geom_point(size=2)
+p &lt;- p + scale_shape_manual(values=c(16, 2, 4, 9))
+p &lt;- p + labs(x=&#39;X (age-23)&#39;, y=&#39;Y (10,000 Yen/year)&#39;)
+p</code></pre><div class=figure style=text-align:center><span id=fig:fig8-1></span>
+<img src=/post/2019-08-16-multilevel-model-rstan_files/figure-html/fig8-1-1.png alt=年齡和年收入的散點圖，不同點的形狀代表不同的公司編號。 width=80%><p class=caption>Figure 1: 年齡和年收入的散點圖，不同點的形狀代表不同的公司編號。</p></div><p>從總體的散點圖 <a href=#fig:fig8-1>1</a> 來看，似乎年收入確實是隨着年齡增長而呈現直線增加的趨勢。但是公司編號 <code>KID = 4</code> 的三名社員薪水似乎是在同一水平的並無明顯變化。這一點可以把四家公司社員的數據分開來看更加清晰:</p><pre class=r><code>p &lt;- ggplot(d, aes(X, Y, shape=KID))
+p &lt;- p + theme_bw(base_size=20)
+p &lt;- p + geom_abline(intercept=coef[1], slope=coef[2], size=2, alpha=0.3)
+p &lt;- p + facet_wrap(~KID)
+p &lt;- p + geom_line(stat=&#39;smooth&#39;, method=&#39;lm&#39;, se=FALSE, size=1, color=&#39;black&#39;, linetype=&#39;31&#39;, alpha=0.8)
+p &lt;- p + geom_point(size=3)
+p &lt;- p + scale_shape_manual(values=c(16, 2, 4, 9))
+p &lt;- p + labs(x=&#39;X (age-23)&#39;, y=&#39;Y (10,000 Yen/year)&#39;)
+p</code></pre><div class=figure style=text-align:center><span id=fig:fig8-2></span>
+<img src=/post/2019-08-16-multilevel-model-rstan_files/figure-html/fig8-2-1.png alt=年齡和年收入的散點圖，不同的公司在四個平面中展示,黑色點線是每家公司數據單獨使用線性回歸時獲得的直線。 width=80%><p class=caption>Figure 2: 年齡和年收入的散點圖，不同的公司在四個平面中展示,黑色點線是每家公司數據單獨使用線性回歸時獲得的直線。</p></div></div><div id=如果不考慮組間公司間差異 class="section level3"><h3>如果不考慮組間(公司間)差異</h3><ul><li>模型的數學描述</li></ul><p><span class="math display">\[
+\begin{aligned}
+Y[n] & = y_{\text{base}}[n] + \varepsilon[n] & n = 1, \dots, N \\
+y_{\text{base}}[n] & = a + bX[n] & n = 1, \dots, N \\
+\varepsilon[n] & \sim \text{Normal}(0, \sigma_Y^2) & n = 1, \dots, N \\
+\end{aligned}
+\]</span></p><p>當然，如果你想，模型可以直接簡化成：</p><p><span class="math display">\[
+Y[n] \sim \text{Normal}(a + bX[n], \sigma^2_Y) \;\;\;\;\;\; n = 1, \dots, N \\
+\]</span></p><p>上述簡化版的模型，翻譯成Stan語言如下：</p><pre><code>data {
+  int N;
+  real X[N];
+  real Y[N];
+}
+
+parameters{
+  real a;
+  real b;
+  real&lt;lower = 0&gt; s_Y;
+}
+
+model {
+  for (n in 1 : N)
+  Y[n] = normal(a + b * X[n], s_Y);
+}
+</code></pre><p>下面的 R 代碼用來實現對上面 Stan 模型的擬合:</p><pre class=r><code>library(rstan)
+d &lt;- read.csv(file=&#39;../../static/files/data-salary-2.txt&#39;)
+d$KID &lt;- as.factor(d$KID)
+
+data &lt;- list(N=nrow(d), X=d$X, Y=d$Y)
+fit &lt;- stan(file=&#39;stanfiles/model8-1.stan&#39;, data=data, seed=1234)</code></pre><pre><code>## 
+## SAMPLING FOR MODEL &#39;model8-1&#39; NOW (CHAIN 1).
+## Chain 1: 
+## Chain 1: Gradient evaluation took 1.3e-05 seconds
+## Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.13 seconds.
+## Chain 1: Adjust your expectations accordingly!
+## Chain 1: 
+## Chain 1: 
+## Chain 1: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 1: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 1: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 1: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 1: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 1: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 1: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 1: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 1: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 1: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 1: 
+## Chain 1:  Elapsed Time: 0.076557 seconds (Warm-up)
+## Chain 1:                0.043822 seconds (Sampling)
+## Chain 1:                0.120379 seconds (Total)
+## Chain 1: 
+## 
+## SAMPLING FOR MODEL &#39;model8-1&#39; NOW (CHAIN 2).
+## Chain 2: 
+## Chain 2: Gradient evaluation took 5e-06 seconds
+## Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.05 seconds.
+## Chain 2: Adjust your expectations accordingly!
+## Chain 2: 
+## Chain 2: 
+## Chain 2: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 2: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 2: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 2: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 2: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 2: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 2: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 2: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 2: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 2: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 2: 
+## Chain 2:  Elapsed Time: 0.080947 seconds (Warm-up)
+## Chain 2:                0.043589 seconds (Sampling)
+## Chain 2:                0.124536 seconds (Total)
+## Chain 2: 
+## 
+## SAMPLING FOR MODEL &#39;model8-1&#39; NOW (CHAIN 3).
+## Chain 3: 
+## Chain 3: Gradient evaluation took 3e-06 seconds
+## Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.03 seconds.
+## Chain 3: Adjust your expectations accordingly!
+## Chain 3: 
+## Chain 3: 
+## Chain 3: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 3: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 3: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 3: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 3: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 3: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 3: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 3: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 3: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 3: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 3: 
+## Chain 3:  Elapsed Time: 0.077026 seconds (Warm-up)
+## Chain 3:                0.043674 seconds (Sampling)
+## Chain 3:                0.1207 seconds (Total)
+## Chain 3: 
+## 
+## SAMPLING FOR MODEL &#39;model8-1&#39; NOW (CHAIN 4).
+## Chain 4: 
+## Chain 4: Gradient evaluation took 5e-06 seconds
+## Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.05 seconds.
+## Chain 4: Adjust your expectations accordingly!
+## Chain 4: 
+## Chain 4: 
+## Chain 4: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 4: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 4: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 4: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 4: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 4: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 4: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 4: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 4: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 4: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 4: 
+## Chain 4:  Elapsed Time: 0.082446 seconds (Warm-up)
+## Chain 4:                0.035819 seconds (Sampling)
+## Chain 4:                0.118265 seconds (Total)
+## Chain 4:</code></pre><pre class=r><code>fit</code></pre><pre><code>## Inference for Stan model: model8-1.
+## 4 chains, each with iter=2000; warmup=1000; thin=1; 
+## post-warmup draws per chain=1000, total post-warmup draws=4000.
+## 
+##         mean se_mean    sd    2.5%     25%     50%     75%   97.5% n_eff Rhat
+## a     376.15    0.63 24.41  328.86  359.80  376.18  392.66  423.88  1483    1
+## b      11.05    0.04  1.41    8.27   10.12   11.02   12.02   13.78  1527    1
+## s_Y    68.42    0.21  8.26   54.41   62.59   67.64   73.53   86.73  1538    1
+## lp__ -184.12    0.03  1.31 -187.60 -184.70 -183.76 -183.18 -182.66  1391    1
+## 
+## Samples were drawn using NUTS(diag_e) at Mon May 18 16:58:23 2020.
+## For each parameter, n_eff is a crude measure of effective sample size,
+## and Rhat is the potential scale reduction factor on split chains (at 
+## convergence, Rhat=1).</code></pre><p>現在有更加方便的 <code>rstanarm</code> 包可以幫助我們省去寫 Stan 模型的過程：</p><pre class=r><code>library(rstanarm)
+
+rstanarm_results = stan_glm(Y ~ X, data=d, iter=2000, warmup=1000, cores=4)
+summary(rstanarm_results, probs=c(.025, .975), digits=3)</code></pre><pre><code>## 
+## Model Info:
+##  function:     stan_glm
+##  family:       gaussian [identity]
+##  formula:      Y ~ X
+##  algorithm:    sampling
+##  sample:       4000 (posterior sample size)
+##  priors:       see help(&#39;prior_summary&#39;)
+##  observations: 40
+##  predictors:   2
+## 
+## Estimates:
+##               mean    sd      2.5%    97.5%
+## (Intercept) 376.371  24.615 328.532 423.842
+## X            11.030   1.401   8.387  13.793
+## sigma        68.159   8.136  54.474  86.401
+## 
+## Fit Diagnostics:
+##            mean    sd      2.5%    97.5%
+## mean_PPD 548.026  15.100 517.682 577.179
+## 
+## The mean_ppd is the sample average posterior predictive distribution of the outcome variable (for details see help(&#39;summary.stanreg&#39;)).
+## 
+## MCMC diagnostics
+##               mcse  Rhat  n_eff
+## (Intercept)   0.397 1.000 3836 
+## X             0.022 1.001 3940 
+## sigma         0.146 1.000 3112 
+## mean_PPD      0.245 1.000 3795 
+## log-posterior 0.029 1.001 1788 
+## 
+## For each parameter, mcse is Monte Carlo standard error, n_eff is a crude measure of effective sample size, and Rhat is the potential scale reduction factor on split chains (at convergence Rhat=1).</code></pre><p>可以看到強制不同公司社員的年收入來自同一個正態分佈時，方差顯得非常的大。</p></div><div id=如果要考慮組間差異 class="section level3"><h3>如果要考慮組間差異</h3><p>我們認爲每家公司社員新入職時的起點薪水不同(截距不同-隨機截距)，進入公司之後隨年齡增加的薪水幅度也不同(斜率不同-隨機斜率)。因此，用 <span class="math inline">\(a[1]\sim a[K], K = 1, 2, 3, 4\)</span> 表示每家公司的截距，用 <span class="math inline">\(b[1] \sim b[K], K = 1, 2, 3, 4\)</span> 表示每家公司薪水上升的斜率。那麼每家公司的薪水年齡線性回歸模型可以寫作是 <span class="math inline">\(a[K] + b[K] X, K = 1, 2, 3, 4\)</span></p><ul><li>模型數學描述</li></ul><p><span class="math display">\[
+Y[n] \sim \text{Normal}(a[\text{KID[n]}] + b[\text{KID}[n]] X[n], \sigma^2_Y) \\ n = 1, \dots, N
+\]</span></p><p>上述模型的 Stan 譯文如下：</p><pre><code>data {
+  int N;
+  int K;
+  real X[N];
+  real Y[N];
+  int&lt;lower = 1, upper = K&gt; KID[N];
+}
+
+parameters {
+  real a[K];
+  real b[K];
+  real&lt;lower = 0&gt; s_Y; 
+}
+
+model {
+  for (n in 1:N)
+  Y[n] ~ normal(a[KID[n]] + b[KID[n]] * X[n], s_Y);
+}
+</code></pre><p>下面的 R 代碼用來實現上面貝葉斯多組不同截距不同斜率線性回歸模型的擬合:</p><pre class=r><code>library(rstan)
+d &lt;- read.csv(file=&#39;../../static/files/data-salary-2.txt&#39;)
+
+data &lt;- list(N=nrow(d), X=d$X, Y=d$Y, KID = d$KID, K = 4)
+fit &lt;- stan(file=&#39;stanfiles/model8-2.stan&#39;, data=data, seed=1234)</code></pre><pre><code>## 
+## SAMPLING FOR MODEL &#39;model8-2&#39; NOW (CHAIN 1).
+## Chain 1: 
+## Chain 1: Gradient evaluation took 1.7e-05 seconds
+## Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.17 seconds.
+## Chain 1: Adjust your expectations accordingly!
+## Chain 1: 
+## Chain 1: 
+## Chain 1: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 1: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 1: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 1: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 1: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 1: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 1: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 1: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 1: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 1: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 1: 
+## Chain 1:  Elapsed Time: 0.450551 seconds (Warm-up)
+## Chain 1:                0.267262 seconds (Sampling)
+## Chain 1:                0.717813 seconds (Total)
+## Chain 1: 
+## 
+## SAMPLING FOR MODEL &#39;model8-2&#39; NOW (CHAIN 2).
+## Chain 2: 
+## Chain 2: Gradient evaluation took 5e-06 seconds
+## Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.05 seconds.
+## Chain 2: Adjust your expectations accordingly!
+## Chain 2: 
+## Chain 2: 
+## Chain 2: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 2: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 2: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 2: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 2: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 2: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 2: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 2: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 2: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 2: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 2: 
+## Chain 2:  Elapsed Time: 0.414798 seconds (Warm-up)
+## Chain 2:                0.262094 seconds (Sampling)
+## Chain 2:                0.676892 seconds (Total)
+## Chain 2: 
+## 
+## SAMPLING FOR MODEL &#39;model8-2&#39; NOW (CHAIN 3).
+## Chain 3: 
+## Chain 3: Gradient evaluation took 5e-06 seconds
+## Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.05 seconds.
+## Chain 3: Adjust your expectations accordingly!
+## Chain 3: 
+## Chain 3: 
+## Chain 3: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 3: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 3: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 3: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 3: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 3: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 3: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 3: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 3: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 3: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 3: 
+## Chain 3:  Elapsed Time: 0.440107 seconds (Warm-up)
+## Chain 3:                0.288008 seconds (Sampling)
+## Chain 3:                0.728115 seconds (Total)
+## Chain 3: 
+## 
+## SAMPLING FOR MODEL &#39;model8-2&#39; NOW (CHAIN 4).
+## Chain 4: 
+## Chain 4: Gradient evaluation took 5e-06 seconds
+## Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.05 seconds.
+## Chain 4: Adjust your expectations accordingly!
+## Chain 4: 
+## Chain 4: 
+## Chain 4: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 4: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 4: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 4: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 4: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 4: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 4: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 4: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 4: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 4: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 4: 
+## Chain 4:  Elapsed Time: 0.447923 seconds (Warm-up)
+## Chain 4:                0.259137 seconds (Sampling)
+## Chain 4:                0.70706 seconds (Total)
+## Chain 4:</code></pre><pre class=r><code>fit</code></pre><pre><code>## Inference for Stan model: model8-2.
+## 4 chains, each with iter=2000; warmup=1000; thin=1; 
+## post-warmup draws per chain=1000, total post-warmup draws=4000.
+## 
+##         mean se_mean     sd    2.5%     25%     50%     75%   97.5% n_eff Rhat
+## a[1]  387.16    0.28  14.18  359.00  377.67  387.06  396.34  415.21  2560    1
+## a[2]  328.45    0.32  16.66  295.74  317.60  328.68  339.52  361.24  2649    1
+## a[3]  314.06    0.66  34.62  246.26  290.04  314.33  337.91  381.39  2725    1
+## a[4]  751.09    3.10 157.77  440.06  643.83  752.64  857.32 1063.97  2598    1
+## b[1]    7.51    0.02   0.87    5.79    6.94    7.51    8.10    9.19  2381    1
+## b[2]   19.88    0.02   1.23   17.51   19.07   19.88   20.70   22.32  2545    1
+## b[3]   12.45    0.03   1.69    9.16   11.28   12.45   13.60   15.75  2661    1
+## b[4]   -1.04    0.12   6.36  -13.54   -5.34   -1.06    3.39   11.43  2616    1
+## s_Y    27.32    0.07   3.57   21.48   24.77   26.95   29.43   35.38  2858    1
+## lp__ -148.07    0.07   2.38 -153.72 -149.41 -147.68 -146.36 -144.57  1311    1
+## 
+## Samples were drawn using NUTS(diag_e) at Mon May 18 16:59:02 2020.
+## For each parameter, n_eff is a crude measure of effective sample size,
+## and Rhat is the potential scale reduction factor on split chains (at 
+## convergence, Rhat=1).</code></pre></div></div><div id=等級線性回歸的貝葉斯實現 class="section level2"><h2>等級線性回歸的貝葉斯實現</h2><div id=模型機制-mechanism class="section level3"><h3>模型機制 mechanism</h3><p>如果我們認爲每家公司的起點薪水 <span class="math inline">\(a[k]\)</span> 服從正態分佈，且該正態分佈的平均值是全體公司的起點薪水的均值 <span class="math inline">\(a_\mu\)</span>，方差是 <span class="math inline">\(\sigma^2_a\)</span>。類似地，假設每家公司內隨着年齡增長而增加薪水的幅度 <span class="math inline">\(b[k]\)</span> 也服從某個正態分佈，均值和方差分別是 <span class="math inline">\(b_\mu, \sigma^2_b\)</span>。這樣我們就不僅僅是允許了各家公司的薪水年齡回歸直線擁有不同的斜率和截距，還對這些隨機斜率和截距的前概率分佈進行了設定。</p><p>此時，隨機效應模型的數學表達式就可以寫成下面這樣:</p><p><span class="math display">\[
+\begin{aligned}
+Y[n] &\sim \text{Normal}(a[\text{KID[n]}] + b[\text{KID}[n]] X[n], \sigma^2_Y) & n = 1, \dots, N \\
+a[k] &= a_\mu + a_\varepsilon[k] & k = 1, \dots, K \\
+a_\varepsilon[k] & \sim \text{Normal}(0, \sigma^2_a) & k = 1, \dots, K \\
+b[k] & = b_\mu + b_\varepsilon[k] & k = 1, \dots, K \\
+b_\varepsilon[k] &\sim \text{Normal}(0, \sigma^2_b) & k = 1, \dots, K
+\end{aligned}
+\]</span></p><p>使用 <code>rstanarm</code> 包可以使用下面的代碼實現</p><pre class=r><code>library(rstanarm)
+M1_stanlmer &lt;- stan_lmer(formula = Y ~ X  + (X | KID), 
+                            data = d,
+                            seed = 1234)</code></pre><pre><code>## 
+## SAMPLING FOR MODEL &#39;continuous&#39; NOW (CHAIN 1).
+## Chain 1: 
+## Chain 1: Gradient evaluation took 0.000116 seconds
+## Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.16 seconds.
+## Chain 1: Adjust your expectations accordingly!
+## Chain 1: 
+## Chain 1: 
+## Chain 1: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 1: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 1: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 1: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 1: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 1: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 1: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 1: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 1: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 1: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 1: 
+## Chain 1:  Elapsed Time: 7.72361 seconds (Warm-up)
+## Chain 1:                3.71292 seconds (Sampling)
+## Chain 1:                11.4365 seconds (Total)
+## Chain 1: 
+## 
+## SAMPLING FOR MODEL &#39;continuous&#39; NOW (CHAIN 2).
+## Chain 2: 
+## Chain 2: Gradient evaluation took 2.5e-05 seconds
+## Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.25 seconds.
+## Chain 2: Adjust your expectations accordingly!
+## Chain 2: 
+## Chain 2: 
+## Chain 2: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 2: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 2: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 2: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 2: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 2: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 2: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 2: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 2: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 2: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 2: 
+## Chain 2:  Elapsed Time: 5.67096 seconds (Warm-up)
+## Chain 2:                2.07953 seconds (Sampling)
+## Chain 2:                7.75049 seconds (Total)
+## Chain 2: 
+## 
+## SAMPLING FOR MODEL &#39;continuous&#39; NOW (CHAIN 3).
+## Chain 3: 
+## Chain 3: Gradient evaluation took 4.2e-05 seconds
+## Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.42 seconds.
+## Chain 3: Adjust your expectations accordingly!
+## Chain 3: 
+## Chain 3: 
+## Chain 3: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 3: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 3: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 3: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 3: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 3: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 3: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 3: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 3: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 3: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 3: 
+## Chain 3:  Elapsed Time: 7.81475 seconds (Warm-up)
+## Chain 3:                3.88969 seconds (Sampling)
+## Chain 3:                11.7044 seconds (Total)
+## Chain 3: 
+## 
+## SAMPLING FOR MODEL &#39;continuous&#39; NOW (CHAIN 4).
+## Chain 4: 
+## Chain 4: Gradient evaluation took 3.7e-05 seconds
+## Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.37 seconds.
+## Chain 4: Adjust your expectations accordingly!
+## Chain 4: 
+## Chain 4: 
+## Chain 4: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 4: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 4: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 4: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 4: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 4: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 4: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 4: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 4: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 4: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 4: 
+## Chain 4:  Elapsed Time: 11.2964 seconds (Warm-up)
+## Chain 4:                2.51584 seconds (Sampling)
+## Chain 4:                13.8122 seconds (Total)
+## Chain 4:</code></pre><pre class=r><code>print(M1_stanlmer, digits = 2)</code></pre><pre><code>## stan_lmer
+##  family:       gaussian [identity]
+##  formula:      Y ~ X + (X | KID)
+##  observations: 40
+## ------
+##             Median MAD_SD
+## (Intercept) 358.76  15.31
+## X            12.71   3.11
+## 
+## Auxiliary parameter(s):
+##       Median MAD_SD
+## sigma 29.93   3.79 
+## 
+## Error terms:
+##  Groups   Name        Std.Dev. Corr 
+##  KID      (Intercept) 24.36         
+##           X            9.26    -0.15
+##  Residual             30.32         
+## Num. levels: KID 4 
+## 
+## ------
+## * For help interpreting the printed output see ?print.stanreg
+## * For info on the priors used see ?prior_summary.stanreg</code></pre><pre class=r><code>summary(M1_stanlmer, 
+        pars = c(&quot;(Intercept)&quot;, &quot;X&quot;,&quot;sigma&quot;, 
+                 &quot;Sigma[KID:(Intercept),(Intercept)]&quot;,
+                 &quot;Sigma[KID:X,(Intercept)]&quot;, &quot;Sigma[KID:X,X]&quot;),
+        probs = c(0.025, 0.975),
+        digits = 2)</code></pre><pre><code>## 
+## Model Info:
+##  function:     stan_lmer
+##  family:       gaussian [identity]
+##  formula:      Y ~ X + (X | KID)
+##  algorithm:    sampling
+##  sample:       4000 (posterior sample size)
+##  priors:       see help(&#39;prior_summary&#39;)
+##  observations: 40
+##  groups:       KID (4)
+## 
+## Estimates:
+##                                      mean    sd      2.5%    97.5%
+## (Intercept)                         357.39   18.40  312.29  390.14
+## X                                    12.40    4.06    2.50   19.81
+## sigma                                30.32    3.91   23.68   38.98
+## Sigma[KID:(Intercept),(Intercept)]  593.52 1322.20    1.72 3794.51
+## Sigma[KID:X,(Intercept)]            -34.16  170.47 -375.20  302.16
+## Sigma[KID:X,X]                       85.70  170.48    6.74  481.62
+## 
+## MCMC diagnostics
+##                                    mcse  Rhat  n_eff
+## (Intercept)                         1.20  1.01  233 
+## X                                   0.25  1.02  267 
+## sigma                               0.08  1.00 2545 
+## Sigma[KID:(Intercept),(Intercept)] 65.01  1.01  414 
+## Sigma[KID:X,(Intercept)]            8.90  1.01  367 
+## Sigma[KID:X,X]                     10.07  1.01  287 
+## 
+## For each parameter, mcse is Monte Carlo standard error, n_eff is a crude measure of effective sample size, and Rhat is the potential scale reduction factor on split chains (at convergence Rhat=1).</code></pre><p>和非貝葉斯版本的概率論隨機效應線性回歸模型的結果相對比一下：</p><pre class=r><code>library(lme4)
+M1 &lt;- lmer(formula = Y ~ X  + (X | KID), 
+           data = d, 
+           REML = TRUE)
+summary(M1)</code></pre><pre><code>## Linear mixed model fit by REML [&#39;lmerMod&#39;]
+## Formula: Y ~ X + (X | KID)
+##    Data: d
+## 
+## REML criterion at convergence: 387.2
+## 
+## Scaled residuals: 
+##     Min      1Q  Median      3Q     Max 
+## -2.3697 -0.5184 -0.0355  0.7635  1.8788 
+## 
+## Random effects:
+##  Groups   Name        Variance Std.Dev. Corr 
+##  KID      (Intercept) 504.00   22.450        
+##           X            28.54    5.342   -1.00
+##  Residual             833.94   28.878        
+## Number of obs: 40, groups:  KID, 4
+## 
+## Fixed effects:
+##             Estimate Std. Error t value
+## (Intercept)  358.207     15.385  23.283
+## X             13.067      2.741   4.767
+## 
+## Correlation of Fixed Effects:
+##   (Intr)
+## X -0.848
+## convergence code: 0
+## boundary (singular) fit: see ?isSingular</code></pre></div></div></div><time class="mt-12 mb-8 block text-xs text-gray-500 ltr:text-right rtl:text-left dark:text-gray-400" datetime=2019-08-16T00:00:00.000Z><span>Last updated on</span>
+Aug 16, 2019</time><div class="flex flex-wrap-reverse justify-between-reverse gap-y-2 mt-6"><div class=hb-tags><ul class="flex flex-wrap gap-2 text-sm"><li><a class="!no-underline bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg px-3 py-1.5" href=/tags/bayesian/>Bayesian</a></li><li><a class="!no-underline bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg px-3 py-1.5" href=/tags/medical-statistics/>Medical Statistics</a></li></ul></div></div><div class="container mx-auto prose prose-slate lg:prose-xl dark:prose-invert mt-5"><div class="max-w-prose print:hidden"><div class="flex justify-center"><a class="no-underline bg-primary-100 hover:bg-primary-300 text-primary-800 text-xs font-medium mr-2 px-2.5 py-0.5 lg:px-5 lg:py-2 rounded dark:bg-primary-900 dark:hover:bg-primary-700 dark:text-primary-300" href=/tags/bayesian/>Bayesian</a>
+<a class="no-underline bg-primary-100 hover:bg-primary-300 text-primary-800 text-xs font-medium mr-2 px-2.5 py-0.5 lg:px-5 lg:py-2 rounded dark:bg-primary-900 dark:hover:bg-primary-700 dark:text-primary-300" href=/tags/medical-statistics/>Medical Statistics</a></div><section class="flex flex-row flex-wrap justify-center pt-4 text-xl"><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fwangcc.me%2Fpost%2Fmultilevel-model-rstan%2F&amp;text=%E7%AD%89%E7%B4%9A%E7%B7%9A%E6%80%A7%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84+Rstan+%E8%B2%9D%E8%91%89%E6%96%AF%E5%AF%A6%E7%8F%BE" title=X aria-label=X id=share-link-x><svg style="height:1em" viewBox="0 0 512 512"><path fill="currentColor" d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwangcc.me%2Fpost%2Fmultilevel-model-rstan%2F&amp;t=%E7%AD%89%E7%B4%9A%E7%B7%9A%E6%80%A7%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84+Rstan+%E8%B2%9D%E8%91%89%E6%96%AF%E5%AF%A6%E7%8F%BE" title=Facebook aria-label=Facebook id=share-link-facebook><svg style="height:1em" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55.0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="mailto:?subject=%E7%AD%89%E7%B4%9A%E7%B7%9A%E6%80%A7%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84%20Rstan%20%E8%B2%9D%E8%91%89%E6%96%AF%E5%AF%A6%E7%8F%BE&amp;body=https%3A%2F%2Fwangcc.me%2Fpost%2Fmultilevel-model-rstan%2F" title=Email aria-label=Email id=share-link-email><svg style="height:1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M16.5 12a4.5 4.5.0 11-9 0 4.5 4.5.0 019 0zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 10-2.636 6.364M16.5 12V8.25"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://www.linkedin.com/shareArticle?url=https%3A%2F%2Fwangcc.me%2Fpost%2Fmultilevel-model-rstan%2F&amp;title=%E7%AD%89%E7%B4%9A%E7%B7%9A%E6%80%A7%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84+Rstan+%E8%B2%9D%E8%91%89%E6%96%AF%E5%AF%A6%E7%8F%BE" title=LinkedIn aria-label=LinkedIn id=share-link-linkedin><svg style="height:1em" height="1em" viewBox="0 0 448 512"><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5.0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6.0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3.0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2.0 38.5 17.3 38.5 38.5.0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6.0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2.0 79.7 44.3 79.7 101.9V416z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="whatsapp://send?text=%E7%AD%89%E7%B4%9A%E7%B7%9A%E6%80%A7%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84+Rstan+%E8%B2%9D%E8%91%89%E6%96%AF%E5%AF%A6%E7%8F%BE%20https%3A%2F%2Fwangcc.me%2Fpost%2Fmultilevel-model-rstan%2F" title=WhatsApp aria-label=WhatsApp id=share-link-whatsapp><svg style="height:1em" viewBox="0 0 256 256" fill="currentColor"><path d="m187.58 144.84-32-16a8 8 0 00-8 .5l-14.69 9.8a40.55 40.55.0 01-16-16l9.8-14.69a8 8 0 00.5-8l-16-32A8 8 0 00104 64a40 40 0 00-40 40 88.1 88.1.0 0088 88 40 40 0 0040-40 8 8 0 00-4.42-7.16zM152 176a72.08 72.08.0 01-72-72 24 24 0 0119.29-23.54l11.48 23L101 118a8 8 0 00-.73 7.51 56.47 56.47.0 0030.15 30.15A8 8 0 00138 155l14.61-9.74 23 11.48A24 24 0 01152 176zM128 24A104 104 0 0036.18 176.88l-11.35 34.05a16 16 0 0020.24 20.24l34.05-11.35A104 104 0 10128 24zm0 192a87.87 87.87.0 01-44.06-11.81 8 8 0 00-6.54-.67L40 216l12.47-37.4a8 8 0 00-.66-6.54A88 88 0 11128 216z"/></svg></a></section><div class="flex pt-12 pb-4"><img class="mr-4 h-24 w-24 rounded-full" srcset="/authors/admin/avatar_hu_5b2beebff022746c.webp 96w, /authors/admin/avatar_hu_890ed2e0d7a62b59.webp 192w, /authors/admin/avatar_hu_efef04478075caa1.webp 288w, /authors/admin/avatar_hu_4ebc47172620f840.webp 384w" sizes=96px src=/authors/admin/avatar_hu_5b2beebff022746c.webp width=96 height=96 alt="王　超辰 - Chaochen Wang" loading=lazy><div class=place-self-center><div class="text-[0.6rem] uppercase leading-3 text-neutral-500 dark:text-neutral-400">Authors</div><div class="font-semibold leading-6 text-neutral-800 dark:text-neutral-300"><span class=inline-block><a href=https://wangcc.me/ class=no-underline>王　超辰 - Chaochen Wang</a></span></div><div class="text-sm font-bold text-neutral-700 dark:text-neutral-300">Real World Evidence Scientist</div><div class="text-sm text-neutral-700 dark:text-neutral-300">All models are wrong, but some are useful.</div><div class="text-2xl sm:text-lg pt-1"></div></div></div><div class="pt-1 no-prose w-full"><hr class="border-dotted border-neutral-300 dark:border-neutral-600"><div class="flex flex-col md:flex-row flex-nowrap justify-between gap-5 pt-2"><div><a class="group flex no-underline" href=/post/rememberhongkong-sfight/><span class="mt-[-0.3rem] me-2 text-neutral-700 transition-transform group-hover:-translate-x-[2px] group-hover:text-primary-600 dark:text-neutral dark:group-hover:text-primary-400"><span class="ltr:inline rtl:hidden">&larr;</span></span>
+<span class="flex flex-col"><span class="mt-[0.1rem] leading-6 group-hover:underline group-hover:decoration-primary-500">香港安息</span>
+<span class="mt-[0.1rem] text-xs text-neutral-500 dark:text-neutral-400">Jun 22, 2020</span></span></a></div><div><a class="group flex text-right no-underline" href=/post/notes/><span class="flex flex-col"><span class="mt-[0.1rem] leading-6 group-hover:underline group-hover:decoration-primary-500">受難者列傳筆記</span>
+<span class="mt-[0.1rem] text-xs text-neutral-500 dark:text-neutral-400">Jul 16, 2019
+</span></span><span class="mt-[-0.3rem] ms-2 text-neutral-700 transition-transform group-hover:-translate-x-[2px] group-hover:text-primary-600 dark:text-neutral dark:group-hover:text-primary-400"><span class=ltr:inline>&rarr;</span></span></a></div></div></div></div></div></main></article></div></div><div class=page-footer><footer class="container mx-auto flex flex-col justify-items-center text-sm leading-6 mt-24 mb-4 text-slate-700 dark:text-slate-200"><p class="powered-by text-center text-sm opacity-80 py-1">Made with <a class="underline hover:opacity-100" href="https://hugoblox.com?utm_source=site_footer&utm_medium=referral&utm_campaign=poweredby_oss&utm_content=brand_na" target=_blank rel=noopener data-hbx=poweredby_brand>Hugo Blox Builder</a> · © 2017-<span data-footer-year>2025</span> Chaochen Wang | 王超辰
+<a class="inline-flex items-center rounded px-2 py-0.5 border border-current ms-2 text-xs hover:opacity-100" href="https://hugoblox.com/start?utm_source=site_footer&amp;utm_medium=referral&amp;utm_campaign=poweredby_oss&amp;utm_content=cta_na" target=_blank rel=noopener data-hbx=poweredby_cta>Build your site →</a></p></footer></div><div id=hb-notification-container class="fixed top-20 right-4 z-[9999] pointer-events-none" aria-live=polite aria-atomic=true></div><button id=back-to-top class=back-to-top type=button aria-label="Back to top">
+<span style=font-size:1.25rem;line-height:1>↑</span>
+</button>
+<script>(function(){const e=()=>{const e=document.getElementById("back-to-top");if(!e)return;const t=()=>{const t=window.scrollY>300;e.classList.toggle("show",t)};t(),window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t,{passive:!0}),e.addEventListener("click",()=>{window.scrollTo({top:0,behavior:"smooth"})})};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",e,{once:!0}):e()})()</script></body></html>

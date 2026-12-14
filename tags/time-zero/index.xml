@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Time Zero | Chaochen Wang - Be Ambitious</title><link>https://wangcc.me/tags/time-zero/</link><atom:link href="https://wangcc.me/tags/time-zero/index.xml" rel="self" type="application/rss+xml"/><description>Time Zero</description><generator>Hugo Blox Builder (https://hugoblox.com)</generator><language>en-us</language><copyright>© 2017-2026 Chaochen Wang | 王超辰</copyright><lastBuildDate>Thu, 11 Jun 2026 00:00:00 +0000</lastBuildDate><image><url>https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png</url><title>Time Zero</title><link>https://wangcc.me/tags/time-zero/</link></image><item><title>誰才有資格當 comparator？用 exposure set 拆解 RWE 裡的時間對齊問題</title><link>https://wangcc.me/post/eligible-comparator-exposure-set-rwe-time-alignment/</link><pubDate>Thu, 11 Jun 2026 00:00:00 +0000</pubDate><guid>https://wangcc.me/post/eligible-comparator-exposure-set-rwe-time-alignment/</guid><description>&lt;p&gt;上一篇我們先處理一個直覺問題：如果 Treatment X 是在追蹤過程中才開始的，直接把患者分成 ever-treated 和 never-treated，常常會把 time zero 放錯。&lt;/p&gt;
+&lt;p&gt;這一篇往前走一步。假設 Patient A 在 Disease A 診斷後第 6 個月開始 Treatment X。現在我們要問：&lt;/p&gt;
+&lt;blockquote class="border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 italic text-neutral-600 dark:text-neutral-400 my-6"&gt;
+&lt;p&gt;在 Patient A 開始 Treatment X 的這一天，誰才有資格成為 not-yet-treated comparator？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;注意，這裡說的是 not-yet-treated，不是 never-treated。一位 comparator 在第 6 個月尚未開始 Treatment X，未來仍然可能開始。重點不是他一生是否會用 Treatment X，而是在 Patient A 的 index time，他是否仍然符合可以被比較的條件。&lt;/p&gt;
+&lt;p&gt;這就是 exposure set 的核心：每當一位患者開始 Treatment X，我們就在同一個 index time 附近，找出當下仍然 eligible、尚未開始 Treatment X、且可以合理代表替代選擇的患者。&lt;/p&gt;
+&lt;p&gt;下面這張圖先把問題放在一條橫向時間軸上。&lt;/p&gt;
+&lt;p&gt;
+&lt;figure &gt;
+&lt;div class="flex justify-center "&gt;
+&lt;div class="w-full" &gt;&lt;img alt="橫向 exposure set timeline，顯示五個候選 comparator 的排除理由"
+src="https://wangcc.me/post/eligible-comparator-exposure-set-rwe-time-alignment/exposure-set-timeline.svg"
+loading="lazy" data-zoomable /&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/figure&gt;
+&lt;/p&gt;
+&lt;p&gt;圖裡的 Patient B 到 Patient F 都「看起來」可能是 comparator，因為他們沒有在 Patient A 的 index time 之前使用 Treatment X。但如果仔細檢查，他們分別卡在不同的 eligibility 問題上。&lt;/p&gt;
+&lt;h2 id="1-patient-b他還在風險集中嗎"&gt;1. Patient B：他還在風險集中嗎？&lt;/h2&gt;
+&lt;p&gt;Patient B 看似可用，因為他沒有開始 Treatment X。若資料表只看 treatment status，他會被歸到 untreated 或 never-treated。&lt;/p&gt;
+&lt;p&gt;問題是，他在 Patient A 開始 Treatment X 之前已經發生 outcome。這代表在 Patient A 的 index time，Patient B 已經不在同一個 risk set 裡。把他拿來當 comparator，等於讓 treated patient 從第 6 個月開始承擔風險，卻讓 comparator 帶著已經發生的 outcome 進入比較。&lt;/p&gt;
+&lt;p&gt;設計上應該怎麼修正？在建立 exposure set 時，comparator 必須在 index time 仍然 outcome-free，而且仍然在可觀察的追蹤狀態中。這是最基本的 eligibility check。&lt;/p&gt;
+&lt;h2 id="2-patient-c他的-disease-duration-對得上嗎"&gt;2. Patient C：他的 disease duration 對得上嗎？&lt;/h2&gt;
+&lt;p&gt;Patient C 也還沒有開始 Treatment X，也沒有在 index time 前發生 outcome。乍看之下，他比 Patient B 合理。&lt;/p&gt;
+&lt;p&gt;但如果 Patient C 剛被診斷 Disease A 一個月，而 Patient A 已經在疾病診斷後第 6 個月才開始 Treatment X，兩者就不一定在相同的疾病進程位置。相反地，如果 Patient C 已經被診斷三年，也可能代表完全不同的臨床階段、治療歷史和用藥決策背景。&lt;/p&gt;
+&lt;p&gt;設計上，exposure set 不只是把同一天仍未用藥的人放在一起，而是要考慮 disease duration 或其他代表疾病進程的時間尺度。實務上可以用診斷後時間、首次符合 cohort eligibility 後時間，或特定疾病里程碑後時間來限制 comparator。&lt;/p&gt;
+&lt;h2 id="3-patient-d他真的有機會被開-treatment-x-嗎"&gt;3. Patient D：他真的有機會被開 Treatment X 嗎？&lt;/h2&gt;
+&lt;p&gt;Patient D 的 disease duration 和 Patient A 接近，也沒有發生 outcome。表面上，他是很好的 comparator。&lt;/p&gt;
+&lt;p&gt;但假設 Patient D 在 index time 附近沒有任何門診、處方或可觀察的醫療接觸。那麼他沒有開始 Treatment X，可能不是因為臨床上做出了「不使用」的選擇，而是因為資料中根本沒有一次可以觀察到用藥決策的機會。&lt;/p&gt;
+&lt;p&gt;這會讓 untreated status 變得混雜：有些人是真的在同一時間點被觀察並選擇不開始，有些人只是沒有被看見。設計上，我們應該要求 comparator 在 index time 附近有合理的 visit opportunity 或 prescription opportunity。也就是說，他不只是尚未使用 Treatment X，而是有機會被評估是否開始 Treatment X。&lt;/p&gt;
+&lt;h2 id="4-patient-ecalendar-time-對得上嗎"&gt;4. Patient E：calendar time 對得上嗎？&lt;/h2&gt;
+&lt;p&gt;Patient E 的疾病進程、風險狀態、就醫機會都看起來合理。問題出在 calendar time。&lt;/p&gt;
+&lt;p&gt;假設 Patient A 的 index time 是 Treatment X 上市後、指南更新後，或保險給付條件改變後；Patient E 的對應時間點卻是在這些變化之前。那麼 Patient E 沒有開始 Treatment X，可能不是個人臨床選擇，而是因為當時 Treatment X 還不可及、還不常用，或當時醫療系統的處方規則不同。&lt;/p&gt;
+&lt;p&gt;設計上，exposure set 應該在 calendar time 上有可比性。至少要避免把不同治療可近性、不同指南環境、不同資料品質時期的人直接放在同一個比較組裡。這可以透過 calendar-time matching、限制納入期間，或在後續模型中嚴格處理 calendar time。&lt;/p&gt;
+&lt;h2 id="5-patient-fbaseline-covariates-真的量得到嗎"&gt;5. Patient F：baseline covariates 真的量得到嗎？&lt;/h2&gt;
+&lt;p&gt;Patient F 最容易被忽略。他在 index time 仍然 outcome-free，也尚未開始 Treatment X；disease duration、calendar time、就醫機會看起來都還可以。&lt;/p&gt;
+&lt;p&gt;但如果 Patient F 在資料庫裡只有很短的歷史觀察期，我們就可能無法量到同樣品質的 baseline covariates。例如 comorbidity、prior medication、healthcare utilization 或 disease severity proxy。這不是單純的 missing data 問題，而是 comparator 的可比性問題。&lt;/p&gt;
+&lt;p&gt;設計上，所有進入 exposure set 的人都應該有足夠且一致的 covariate measurement window。也就是說，在 index time 前，要有一段事先定義好的 lookback period，可以用來量測 baseline characteristics。否則 TCPS 或其他 propensity score 方法會在不公平的資訊基礎上工作。&lt;/p&gt;
+&lt;h2 id="把五個問題整理成-checklist"&gt;把五個問題整理成 checklist&lt;/h2&gt;
+&lt;p&gt;每當一位 Patient A 在時間點 t 開始 Treatment X，我們可以先不要急著估計 propensity score，而是問五個問題：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;這位候選 comparator 在 t 時仍然 outcome-free，且仍在追蹤中嗎？&lt;/li&gt;
+&lt;li&gt;他的 disease duration 或疾病進程位置，和 initiator 在 t 時足夠接近嗎？&lt;/li&gt;
+&lt;li&gt;他在 t 附近有可觀察的 visit opportunity 或 prescription opportunity 嗎？&lt;/li&gt;
+&lt;li&gt;他的 calendar time 是否和 initiator 的治療決策環境可比？&lt;/li&gt;
+&lt;li&gt;他在 t 之前是否有足夠的 covariate measurement window？&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;通過這些檢查之後，他才比較像「在 Patient A 開始 Treatment X 的那一刻，仍然可以作為替代選擇的人」。&lt;/p&gt;
+&lt;p&gt;這也是 exposure set 和一般 untreated group 的差別。Exposure set 不是靜態分組，而是在每一個 treatment initiation time 重新定義比較的起點。Comparator 的 time zero 不是自己的診斷日，也不是資料庫進入日，而是對應到 initiator 的 index time。&lt;/p&gt;
+&lt;h2 id="這一步不是技術細節而是研究問題本身"&gt;這一步不是技術細節，而是研究問題本身&lt;/h2&gt;
+&lt;p&gt;很多 RWE 分析會把 comparator selection 當成資料處理步驟，好像只要最後 propensity score balance 看起來不錯，設計問題就解決了。&lt;/p&gt;
+&lt;p&gt;但如果 exposure set 一開始就放進了錯誤的人，後面的模型很難補救。模型可以幫助我們在已定義好的比較對象之間調整 measured confounding；它不能自動修正錯位的 time zero，也不能讓已經不在風險集的人重新變成合理 comparator。&lt;/p&gt;
+&lt;p&gt;所以在 prevalent new-user design 或 TCPS 之前，真正要先問的是：&lt;/p&gt;
+&lt;blockquote class="border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 italic text-neutral-600 dark:text-neutral-400 my-6"&gt;
+&lt;p&gt;在這個 index time，誰真的有資格被比較？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;這個問題回答清楚了，後面的 matching、weighting 或 TCPS 才有意義。&lt;/p&gt;
+&lt;h2 id="下一篇"&gt;下一篇&lt;/h2&gt;
+&lt;p&gt;下一篇我會把這個 checklist 放進一個最小 longitudinal table 裡。也就是說，我們不再只用 Patient A/B/C 的文字故事，而是用一個小資料表逐列判斷：哪一列代表 treatment initiation，哪一些 not-yet-treated patients 可以進入同一個 exposure set，哪些人應該被排除。&lt;/p&gt;
+&lt;p&gt;等這個資料表例子清楚之後，再往 TCPS 或 R code 走，讀起來會更穩。&lt;/p&gt;
+&lt;h2 id="references"&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Suissa S, Moodie EEM, Dell&amp;rsquo;Aniello S. Prevalent new-user cohort designs for comparative drug effect studies by time-conditional propensity scores. &lt;em&gt;Pharmacoepidemiology and Drug Safety&lt;/em&gt;. 2017;26(4):459-468. &lt;a href="https://pubmed.ncbi.nlm.nih.gov/27610604/" target="_blank" rel="noopener"&gt;PubMed&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Her QL, Gamble JM, Bartlett G, Filion KB. Core Concepts in Pharmacoepidemiology: New-User Designs. &lt;em&gt;Pharmacoepidemiology and Drug Safety&lt;/em&gt;. 2024. &lt;a href="https://pubmed.ncbi.nlm.nih.gov/39586646/" target="_blank" rel="noopener"&gt;PubMed&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>為什麼 ever-treated vs never-treated 會讓 RWE 研究出錯？</title><link>https://wangcc.me/post/why-ever-treated-vs-never-treated-can-mislead-rwe/</link><pubDate>Wed, 10 Jun 2026 00:00:00 +0000</pubDate><guid>https://wangcc.me/post/why-ever-treated-vs-never-treated-can-mislead-rwe/</guid><description>&lt;p&gt;假設我們正在做一個 Disease A 的真實世界研究（real-world evidence, RWE）。研究問題看起來很直覺：&lt;/p&gt;
+&lt;blockquote class="border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 italic text-neutral-600 dark:text-neutral-400 my-6"&gt;
+&lt;p&gt;開始使用 Treatment X 的患者，和沒有開始 Treatment X 的患者相比，後續 outcome 的風險是否不同？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;這句話聽起來很合理。甚至你可能已經在腦中打開資料表了：先找出所有 Disease A 患者，再把他們分成 ever-treated 和 never-treated，然後比較兩組的 outcome。簡單、乾淨、好像也很符合「治療組 vs 非治療組」的直覺。&lt;/p&gt;
+&lt;p&gt;但這個設計可能從第一步就出錯。&lt;/p&gt;
+&lt;h2 id="一個看似無害的錯誤示範"&gt;一個看似無害的錯誤示範&lt;/h2&gt;
+&lt;p&gt;先看兩位虛構患者。&lt;/p&gt;
+&lt;p&gt;Patient A 在 Disease A 診斷後進入追蹤。前兩個月沒有使用 Treatment X，第 3 個月才開始 Treatment X。從那一天起，我們可以說 Patient A 是 Treatment X initiator。&lt;/p&gt;
+&lt;p&gt;Patient B 也在同一時間附近進入追蹤，但第 2 個月就發生 outcome，之後自然也不可能再開始 Treatment X。&lt;/p&gt;
+&lt;p&gt;如果我們在分析時把 Patient A 放進 ever-treated group，並且從 baseline 就開始計算他的 treated follow-up，那就悄悄做了一件危險的事：我們把 Patient A 在第 0 到第 3 個月之間、尚未接受 Treatment X 的時間，也算進了 treated group。&lt;/p&gt;
+&lt;p&gt;更麻煩的是，Patient A 必須先「活到」第 3 個月，才有資格成為 ever-treated patient。這段從 baseline 到治療開始前的時間，對 ever-treated group 來說不是一般的時間：如果 Patient A 在第 2 個月就發生 outcome，他就不會被歸類為 Treatment X 的使用者。&lt;/p&gt;
+&lt;p&gt;也就是說，ever-treated group 內部可能包含一段 outcome 不可能發生在「已開始治療者」身份下的時間。這就是不死時間偏倚（immortal time bias）的直覺版本。&lt;/p&gt;
+&lt;h2 id="問題不只是-bias而是-time-zero-放錯了"&gt;問題不只是 bias，而是 time zero 放錯了&lt;/h2&gt;
+&lt;p&gt;很多時候，我們會把問題說成 immortal time bias。但在 RWE study design 裡，更根本的問題是時間零點（time zero）沒有對齊。&lt;/p&gt;
+&lt;p&gt;Patient A 的真正治療開始點是第 3 個月。可是 naive comparison 卻好像從 baseline 就把他放進 Treatment X group。這等於把「Disease A 診斷日」和「Treatment X 開始日」混在一起。&lt;/p&gt;
+&lt;p&gt;對 never-treated group 也有類似問題。never-treated patients 的 follow-up 往往從 baseline 開始，但 treated patients 的臨床決策其實發生在之後某個時間點。這樣比較的兩組，不只 treatment status 不同，連被觀察、被選入、開始承擔風險的時間點都不同。&lt;/p&gt;
+&lt;p&gt;如果用 target trial emulation 的語言來說，eligibility、treatment assignment、time zero 和 follow-up start 不能各說各話。否則我們比較到的，可能不是 Treatment X 與 non-use 的差異，而是追蹤時間、疾病進程、就醫機會和治療決策時點混在一起的結果。&lt;/p&gt;
+&lt;h2 id="比較合理的問題應該怎麼問"&gt;比較合理的問題應該怎麼問？&lt;/h2&gt;
+&lt;p&gt;對 Patient A 來說，更合理的問題不是：&lt;/p&gt;
+&lt;blockquote class="border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 italic text-neutral-600 dark:text-neutral-400 my-6"&gt;
+&lt;p&gt;Patient A 屬於 ever-treated，所以從 baseline 就和 never-treated patients 比較。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;而是：&lt;/p&gt;
+&lt;blockquote class="border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 italic text-neutral-600 dark:text-neutral-400 my-6"&gt;
+&lt;p&gt;在 Patient A 第 3 個月開始 Treatment X 的那一天，有沒有其他 Disease A 患者也還在追蹤中、尚未開始 Treatment X、尚未發生 outcome，並且在相近時間點有就醫或處方機會？&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;這些患者才比較像 Patient A 在第 3 個月時的尚未治療對照者（not-yet-treated comparators）。&lt;/p&gt;
+&lt;p&gt;換句話說，我們不是把人一開始就永久貼上 ever-treated 或 never-treated 標籤，而是在每一個 treatment initiation time 建立一個 exposure set。每當一位患者開始 Treatment X，就在同一個疾病進程時間點附近尋找仍然 eligible 的 not-yet-treated patients，並從同一個 time zero 開始 follow-up。&lt;/p&gt;
+&lt;p&gt;下面是這個想法的簡化圖。&lt;/p&gt;
+&lt;div class="mermaid"&gt;flowchart LR
+subgraph wrong["Naive comparison: future exposure classification"]
+W0["Baseline"] --&gt; W1["Patient A will start Treatment X at month 3"]
+W0 --&gt; W2["Patient B has outcome at month 2"]
+W1 --&gt; W3["A is counted as ever-treated from baseline"]
+W2 --&gt; W4["B is counted as never-treated"]
+end
+subgraph better["Time-zero aligned comparison"]
+B0["Baseline"] --&gt; B1["Month 3: Patient A starts Treatment X"]
+B1 --&gt; B2["Create exposure set at month 3"]
+B2 --&gt; B3["Find not-yet-treated patients still eligible at month 3"]
+B3 --&gt; B4["Follow both groups from the same time zero"]
+end
+&lt;/div&gt;
+&lt;p&gt;這個圖的重點不是技術細節，而是比較的起點。Treatment X initiator 的 follow-up 應該從 Treatment X initiation 開始；comparator 的 follow-up 也要從對應的 matched time zero 開始。&lt;/p&gt;
+&lt;h2 id="這和-prevalent-new-user-design--tcps-有什麼關係"&gt;這和 prevalent new-user design / TCPS 有什麼關係？&lt;/h2&gt;
+&lt;p&gt;Prevalent new-user design（PNU design）和 time-conditional propensity score（TCPS）處理的，正是這類「治療在追蹤過程中才開始」的設計問題。&lt;/p&gt;
+&lt;p&gt;在原始方法論文章中，Suissa、Moodie 和 Dell&amp;rsquo;Aniello 提出 PNU cohort designs，用來處理 head-to-head comparative drug effect studies 中，新使用者不足、且很多患者可能從既有治療轉換到新治療的情境。TCPS 的角色，是在每個 time-defined 或 prescription-defined exposure set 內，估計在該時間點開始某治療的相對傾向，並找出可比較的 comparator。&lt;/p&gt;
+&lt;p&gt;這篇文章先不進入公式，也不寫 R code。第一步只要抓住一個直覺：&lt;/p&gt;
+&lt;blockquote class="border-l-4 border-neutral-300 dark:border-neutral-600 pl-4 italic text-neutral-600 dark:text-neutral-400 my-6"&gt;
+&lt;p&gt;如果治療是在追蹤中發生的，time zero 不能偷懶。比較對象必須在同一個時間點、相似的疾病進程與就醫機會下被放到一起。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;這也是為什麼 ever-treated vs never-treated 雖然看起來簡單，卻常常不是一個好設計。簡單不是問題；把時間順序弄錯，才是問題。&lt;/p&gt;
+&lt;h2 id="下一篇"&gt;下一篇&lt;/h2&gt;
+&lt;p&gt;下一篇我想繼續拆 exposure set：當一位 Disease A 患者在第 t 個月開始 Treatment X 時，哪些 not-yet-treated patients 才能成為合理 comparator？這一步看似只是「找對照」，實際上會牽涉 disease duration、calendar time、visit opportunity、outcome-free eligibility，以及 covariate measurement window。&lt;/p&gt;
+&lt;p&gt;如果你也在 RWE study design 裡遇過 time zero 或 comparator selection 的困惑，歡迎留言或寄信給我。這個系列會從直覺開始，慢慢走到可實作的 design checklist 和最小 R 範例。&lt;/p&gt;
+&lt;h2 id="references"&gt;References&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Suissa S, Moodie EEM, Dell&amp;rsquo;Aniello S. Prevalent new-user cohort designs for comparative drug effect studies by time-conditional propensity scores. &lt;em&gt;Pharmacoepidemiology and Drug Safety&lt;/em&gt;. 2017;26(4):459-468. &lt;a href="https://pubmed.ncbi.nlm.nih.gov/27610604/" target="_blank" rel="noopener"&gt;PubMed&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Her QL, Gamble JM, Bartlett G, Filion KB. Core Concepts in Pharmacoepidemiology: New-User Designs. &lt;em&gt;Pharmacoepidemiology and Drug Safety&lt;/em&gt;. 2024. &lt;a href="https://pubmed.ncbi.nlm.nih.gov/39586646/" target="_blank" rel="noopener"&gt;PubMed&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item></channel></rss>

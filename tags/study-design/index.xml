@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Study Design | Chaochen Wang - Be Ambitious</title><link>https://wangcc.me/tags/study-design/</link><atom:link href="https://wangcc.me/tags/study-design/index.xml" rel="self" type="application/rss+xml"/><description>Study Design</description><generator>Hugo Blox Builder (https://hugoblox.com)</generator><language>en-us</language><copyright>© 2017-2026 Chaochen Wang | 王超辰</copyright><lastBuildDate>Thu, 11 Jun 2026 00:00:00 +0000</lastBuildDate><image><url>https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png</url><title>Study Design</title><link>https://wangcc.me/tags/study-design/</link></image><item><title>0001 - Association 還不是 Causal Effect</title><link>https://wangcc.me/causal-inference/0001-association-is-not-causal-effect/</link><pubDate>Thu, 11 Jun 2026 00:00:00 +0000</pubDate><guid>https://wangcc.me/causal-inference/0001-association-is-not-causal-effect/</guid><description>&lt;p&gt;這一節只做一件事：用一個小例子看清楚，資料裡的 association 可以提示問題，但它還不是 causal effect。&lt;/p&gt;
+&lt;p&gt;成功標準：能算出 risk difference、看出邊際與分層方向不一致，並用一句話說明為什麼這還不是 causal conclusion。&lt;/p&gt;
+&lt;h2 id="來源定位"&gt;來源定位&lt;/h2&gt;
+&lt;p&gt;主要來源：Peng Ding, &lt;em&gt;A First Course in Causal Inference&lt;/em&gt;，chapter 1 kidney stone example，約 PDF page 33–35。&lt;/p&gt;
+&lt;p&gt;輔助來源：Miguel Hernan and James Robins, &lt;em&gt;Causal Inference: What If&lt;/em&gt;，chapter 1 對 association 與 causation 的區分。官方教材頁在
+。&lt;/p&gt;
+&lt;p&gt;NotebookLM：
+只作為來源定位，不作為最後權威。&lt;/p&gt;
+&lt;h2 id="最小公式"&gt;最小公式&lt;/h2&gt;
+&lt;p&gt;先只看二元 treatment &lt;code&gt;Z&lt;/code&gt; 與二元 outcome &lt;code&gt;Y&lt;/code&gt;。risk difference 是：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;RD = Pr(Y = 1 | Z = 1) - Pr(Y = 1 | Z = 0)
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;這個量本身是 association measure。它比較的是實際接受不同 treatment 的兩群人，而不是同一個目標族群在兩個 treatment 值下的反事實結果。&lt;/p&gt;
+&lt;h2 id="kidney-stone-資料"&gt;Kidney Stone 資料&lt;/h2&gt;
+&lt;p&gt;Ding 第一章的例子把 treatment 設為 &lt;code&gt;Z = 1&lt;/code&gt; open surgical procedure，&lt;code&gt;Z = 0&lt;/code&gt; small puncture procedure；outcome &lt;code&gt;Y = 1&lt;/code&gt; 表示成功。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;資料層次&lt;/th&gt;
+&lt;th style="text-align: right"&gt;Z = 1 成功 / 總數&lt;/th&gt;
+&lt;th style="text-align: right"&gt;Z = 0 成功 / 總數&lt;/th&gt;
+&lt;th style="text-align: right"&gt;先自己算 RD&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;全部病人&lt;/td&gt;
+&lt;td style="text-align: right"&gt;273 / 350&lt;/td&gt;
+&lt;td style="text-align: right"&gt;289 / 350&lt;/td&gt;
+&lt;td style="text-align: right"&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;小結石&lt;/td&gt;
+&lt;td style="text-align: right"&gt;81 / 87&lt;/td&gt;
+&lt;td style="text-align: right"&gt;234 / 270&lt;/td&gt;
+&lt;td style="text-align: right"&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;大結石&lt;/td&gt;
+&lt;td style="text-align: right"&gt;192 / 263&lt;/td&gt;
+&lt;td style="text-align: right"&gt;55 / 80&lt;/td&gt;
+&lt;td style="text-align: right"&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 id="你的-7-分鐘任務"&gt;你的 7 分鐘任務&lt;/h2&gt;
+&lt;ol&gt;
+&lt;li&gt;算出三個 RD：全部、小結石、大結石。&lt;/li&gt;
+&lt;li&gt;標記每個 RD 是正還是負。&lt;/li&gt;
+&lt;li&gt;寫一句話：如果只看全部病人，我們會怎麼說？如果看分層後，我們又會怎麼說？&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;先不要急著說哪個 treatment 比較好。這一節只問 association 的方向，不直接跳到 causal conclusion。&lt;/p&gt;
+&lt;details&gt;
+&lt;summary&gt;計算檢查&lt;/summary&gt;
+&lt;p&gt;全部病人：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;273 / 350 - 289 / 350 = -0.046
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;小結石：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;81 / 87 - 234 / 270 = 0.064
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;大結石：&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;192 / 263 - 55 / 80 = 0.043
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;不難注意到，邊際 RD 是負的，但兩個分層 RD 都是正的。這就是本節要抓住的現象。&lt;/p&gt;
+&lt;/details&gt;
+&lt;h2 id="第一個解讀"&gt;第一個解讀&lt;/h2&gt;
+&lt;p&gt;邊際 association 說：在全部病人中，&lt;code&gt;Z = 1&lt;/code&gt; 的成功率較低。分層 association 說：在小結石與大結石兩組內，&lt;code&gt;Z = 1&lt;/code&gt; 的成功率都較高。&lt;/p&gt;
+&lt;p&gt;這種方向不一致不是數學錯誤，而是提醒我們：接受 treatment 的人可能不是同一類人。於是，association 要成為 causal effect 之前，至少需要回答兩個問題：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;我們的目標估計量 estimand 是哪一個族群、哪兩個 treatment 值下的結果差？&lt;/li&gt;
+&lt;li&gt;我們憑什麼相信比較的兩群人在 relevant covariates 上足夠可比？&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id="通往下一節"&gt;通往下一節&lt;/h2&gt;
+&lt;p&gt;Ding chapter 2 的 potential outcomes 會把問題改寫成：對同一個 unit，我們想比較 &lt;code&gt;Y(1)&lt;/code&gt; 與 &lt;code&gt;Y(0)&lt;/code&gt;。但同一個 unit 實際上只能觀察到其中一個，這就是為什麼 study design 與 assumptions 會變得重要。&lt;/p&gt;
+&lt;p&gt;下一節可以從 potential outcomes 的最小語言開始：unit、treatment、outcome、&lt;code&gt;Y(1)&lt;/code&gt;、&lt;code&gt;Y(0)&lt;/code&gt;、observed outcome。&lt;/p&gt;
+&lt;h2 id="下次開始前的回憶問題"&gt;下次開始前的回憶問題&lt;/h2&gt;
+&lt;p&gt;不要看答案，先口頭回答：為什麼 kidney stone 例子裡，「分層後方向一致」仍然不自動等於 causal effect？&lt;/p&gt;
+&lt;p&gt;如果卡住，回到兩個詞：estimand 與 comparability。&lt;/p&gt;</description></item></channel></rss>

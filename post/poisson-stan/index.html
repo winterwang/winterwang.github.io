@@ -1,0 +1,349 @@
+<!doctype html><html lang=en-us dir=ltr data-wc-theme-default=system><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=generator content="Hugo Blox Builder 0.9.0"><meta name=author content="王　超辰 - Chaochen Wang"><meta name=description content="Rstan 學習筆記 Chapter 5.4"><link rel=alternate hreflang=en-us href=https://wangcc.me/post/poisson-stan/><link rel=stylesheet href=/css/themes/blue.min.css>
+    
+
+  
+  
+  
+  
+  
+  
+  
+    
+      
+        <link rel="stylesheet" href="/css/_entry.3a3ac06c18f4ad4762d6252ec8cf1084d509f550e4d6d16bd36e82ef188a1947.css" integrity="sha256-OjrAbBj0rUdi1iUuyM8QhNUJ9VDk1tFr026C7xiKGUc=" crossorigin="anonymous">
+      
+    
+  
+
+
+  
+<script src=/js/hb-head.min.4f709a77731090398c609176d6a8ca70c152ef89185db97631774ffe9011d746.js integrity="sha256-T3Cad3MQkDmMYJF21qjKcMFS74kYXbl2MXdP/pAR10Y=" crossorigin=anonymous></script><script>if(location.origin==="https://wangcc.me"){const t="G-8M88CLZG2D";window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config",t,{page_location:location.origin+location.pathname,page_referrer:"",allow_google_signals:!1,allow_ad_personalization_signals:!1});const e=document.createElement("script");e.async=!0,e.referrerPolicy="no-referrer",e.src="https://www.googletagmanager.com/gtag/js?id="+t,document.head.appendChild(e)}</script><link rel=icon type=image/png href=/media/icon_hu_ae00d4fa75888e87.png><link rel=apple-touch-icon type=image/png href=/media/icon_hu_5c952c875d8fd6ef.png><link rel=canonical href=https://wangcc.me/post/poisson-stan/><meta property="twitter:card" content="summary"><meta property="og:site_name" content="Chaochen Wang - Be Ambitious"><meta property="og:url" content="https://wangcc.me/post/poisson-stan/"><meta property="og:title" content="泊松回歸模型的貝葉斯Stan實現 | Chaochen Wang - Be Ambitious"><meta property="og:description" content="Rstan 學習筆記 Chapter 5.4"><meta property="og:image" content="https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png"><meta property="twitter:image" content="https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png"><meta property="og:locale" content="en-us"><meta property="article:published_time" content="2019-07-11T00:00:00+00:00"><meta property="article:modified_time" content="2019-07-11T00:00:00+00:00"><title>泊松回歸模型的貝葉斯Stan實現 | Chaochen Wang - Be Ambitious</title><style>@font-face{font-family:inter var;font-style:normal;font-weight:100 900;font-display:swap;src:url(/dist/font/Inter.var.woff2)format(woff2)}</style><script defer src=/js/hugo-blox-en.min.7a2f49327757dacc92e41276f49533fb0a727d7f46d2719ef5a483d66942de13.js integrity="sha256-ei9JMndX2syS5BJ29JUz+wpyfX9G0nGe9aSD1mlC3hM="></script><style>:root{scroll-padding-top:var(--hb-header-offset,5.5rem)}body{padding-top:var(--hb-header-offset,5.5rem);transition:padding-top .2s ease}#site-header.header{position:fixed!important;top:0;left:0;right:0;z-index:999;width:100%;backdrop-filter:blur(6px);background-color:rgba(255,255,255,.97);box-shadow:0 10px 30px rgba(15,23,42,5%)}.dark #site-header.header{background-color:rgba(24,24,27,.97);box-shadow:0 10px 30px rgba(15,23,42,.45)}.resume-biography .bio-text{max-width:min(960px,90vw);margin-left:auto;margin-right:auto}@media(max-width:768px){.resume-biography .bio-text{max-width:100%;padding-left:1rem;padding-right:1rem}}.back-to-top{position:fixed;bottom:1.5rem;right:1.5rem;display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:9999px;border:none;color:#fff;background:linear-gradient(160deg,var(--color-primary-600,#2563eb),var(--color-primary-500,#3b82f6));box-shadow:0 10px 30px rgba(15,23,42,.25);cursor:pointer;opacity:0;pointer-events:none;z-index:1100;transition:opacity .2s ease,transform .2s ease}.back-to-top:hover{transform:translateY(-3px)}.back-to-top.show{opacity:1;pointer-events:auto}.dark .back-to-top{background:linear-gradient(160deg,var(--color-primary-500,#3b82f6),var(--color-primary-400,#60a5fa));box-shadow:0 10px 30px rgba(15,23,42,.45)}@media(max-width:640px){.back-to-top{bottom:1rem;right:1rem;width:2.75rem;height:2.75rem}}.contact-form{margin-top:1.5rem}.contact-form label{display:block;margin-bottom:.5rem;font-weight:600}.contact-form input,.contact-form textarea{width:100%;margin-bottom:1rem;padding:.75rem 1rem;border-radius:.75rem;border:1px solid rgba(148,163,184,.5);background-color:rgba(255,255,255,.9);color:#0f172a;transition:border-color .2s ease,box-shadow .2s ease}.contact-form input:focus,.contact-form textarea:focus{border-color:var(--color-primary-500,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.2);outline:none}.dark .contact-form input,.dark .contact-form textarea{background-color:rgba(17,24,39,.85);border-color:rgba(100,116,139,.5);color:#f8fafc}.dark .contact-form input:focus,.dark .contact-form textarea:focus{border-color:var(--color-primary-400,#60a5fa);box-shadow:0 0 0 3px rgba(96,165,250,.25)}.contact-form button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:9999px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--color-primary-600,#2563eb),var(--color-primary-500,#3b82f6));border:none;cursor:pointer;transition:transform .2s ease,opacity .2s ease}.contact-form button:hover{transform:translateY(-2px);opacity:.95}.contact-form button:active{transform:translateY(0);opacity:1}.contact-form+p{margin-top:.75rem;font-size:.9rem;color:rgba(100,116,139,.9)}.dark .contact-form+p{color:rgba(148,163,184,.9)}.support-options{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1.5rem;margin:1.25rem 0}.support-option{flex:0 1 160px}.support-option-title{margin:0 0 .5rem;font-weight:600}.support-option-note{margin:.5rem 0 0;font-size:.85rem;color:rgba(100,116,139,.9)}.dark .support-option-note{color:rgba(148,163,184,.9)}.paypal-qr-code{width:160px;max-width:100%;height:auto}.wechat-qr-code{width:160px;max-width:100%;height:auto}.paypal-support-button{display:inline-block;margin:0}</style><script>document.addEventListener("DOMContentLoaded",function(){const e=document.getElementById("site-header");if(e){const t=()=>{const t=e.offsetHeight;document.documentElement.style.setProperty("--hb-header-offset",`${t}px`),document.body.style.paddingTop=`${t}px`};t(),window.addEventListener("resize",t,{passive:!0})}const t=(new Date).getFullYear();document.querySelectorAll("[data-footer-year]").forEach(e=>{e.textContent=t})})</script></head><body class="dark:bg-hb-dark dark:text-white page-wrapper" id=top><div id=page-bg></div><div class=page-header><header id=site-header class=header><nav class="navbar px-3 flex justify-start"><div class="order-0 h-full"><a class=navbar-brand href=/ title="Chaochen Wang - Be Ambitious"></a></div><input id=nav-toggle type=checkbox class=hidden>
+<label for=nav-toggle class="order-3 cursor-pointer flex items-center lg:hidden text-dark dark:text-white lg:order-1"><svg id="show-button" class="h-6 fill-current block" viewBox="0 0 20 20"><title>Open Menu</title><path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0V0z"/></svg>
+<svg id="hide-button" class="h-6 fill-current hidden" viewBox="0 0 20 20"><title>Close Menu</title><polygon points="11 9 22 9 22 11 11 11 11 22 9 22 9 11 -2 11 -2 9 9 9 9 -2 11 -2" transform="rotate(45 10 10)"/></svg></label><ul id=nav-menu class="navbar-nav order-3 hidden lg:flex w-full pb-6 lg:order-1 lg:w-auto lg:space-x-2 lg:pb-0 xl:space-x-8 justify-start"><li class=nav-item><a class=nav-link href=/#about>Home</a></li><li class=nav-item><a class=nav-link href=/#posts>Posts</a></li><li class=nav-item><a class=nav-link href=/#projects>Projects</a></li><li class=nav-item><a class=nav-link href=/#publications>Publications</a></li><li class=nav-item><a class=nav-link href=/#teaching>Teaching</a></li><li class=nav-item><a class=nav-link href=/learning/>I’m Learning</a></li><li class=nav-item><a class=nav-link href=/#slides>Slides</a></li><li class=nav-item><a class=nav-link href=/#contact>Contact</a></li></ul><div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0"><div class="px-3 text-black hover:text-primary-700 dark:text-white dark:hover:text-primary-300
+[&.active]:font-bold [&.active]:text-black/90 dark:[&.active]:text-white"><button class="theme-toggle mt-1" accesskey=t title=appearance>
+<svg id="moon" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="block dark:hidden"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg id="sun" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden dark:block"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div></nav></header></div><div class="page-body my-10"><div class="mx-auto flex max-w-screen-xl"><nav class="hb-toc order-last hidden w-64 shrink-0 xl:block print:hidden px-4" aria-label="table of contents"></nav><article class="w-full break-words flex min-h-[calc(100vh-var(--navbar-height))] min-w-0 justify-center pb-8 pr-[calc(env(safe-area-inset-right)-1.5rem)]"><main class="w-full min-w-0 max-w-6xl px-6 pt-4 md:px-12"><h1 class="mt-2 text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100">泊松回歸模型的貝葉斯Stan實現</h1><div class="mt-4 mb-16"><div class="text-gray-500 dark:text-gray-300 text-sm flex items-center flex-wrap gap-y-2"><span class=mr-1>Jul 11, 2019</span>
+<span class=mx-1>·</span>
+<span class=mx-1>10 min read</span></div><div class=mt-3></div></div><div class="prose prose-slate lg:prose-xl dark:prose-invert"><script src=/rmarkdown-libs/header-attrs/header-attrs.js></script><div id=TOC><ul><li><a href=#分析目的數據和選擇-poisson-回歸模型的原因>分析目的，數據，和選擇 Poisson 回歸模型的原因</a><ul><li><a href=#想象模型機制>想象模型機制</a></li><li><a href=#寫下數學模型表達式>寫下數學模型表達式</a></li><li><a href=#把數學模型翻譯成-stan-模型代碼>把數學模型翻譯成 Stan 模型代碼</a></li><li><a href=#運行結果的解釋>運行結果的解釋</a></li></ul></li></ul></div><div id=分析目的數據和選擇-poisson-回歸模型的原因 class="section level1"><h1>分析目的，數據，和選擇 Poisson 回歸模型的原因</h1><p>我們這裏使用<a href=https://wangcc.me/post/logistic-rstan/>之前擬合貝葉斯邏輯回歸模型</a>時使用的相同的數據來展示如何跑貝葉斯泊松回歸模型。</p><pre class=r><code>d &lt;- read.table(&quot;https://raw.githubusercontent.com/winterwang/RStanBook/master/chap05/input/data-attendance-2.txt&quot;, sep = &quot;,&quot;, header = T)
+head(d)</code></pre><pre><code>##   PersonID A Score  M  Y
+## 1        1 0    69 43 38
+## 2        2 1   145 56 40
+## 3        3 0   125 32 24
+## 4        4 1    86 45 33
+## 5        5 1   158 33 23
+## 6        6 0   133 61 60</code></pre><p>其中，</p><ul><li><code>PersonID</code>: 是學生的編號；</li><li><code>A</code>, <code>Score</code>: 用來預測出勤率的兩個預測變量，分別是表示是否喜歡打工的 <code>A</code>，和表示對學習本身是否喜歡的評分 (滿分200)；</li><li><code>M</code>: 過去三個月內，該名學生一共需要上課的總課時數；</li><li><code>Y</code>: 過去三個月內，該名學生實際上出勤的課時數。</li></ul><p>這一次我們希望通過分析泊松回歸來回答「<code>A</code> 和 <code>Score</code> 對總課時數 <code>M</code> 具體有多大的影響？」這個問題。<a href=https://wangcc.me/post/logistic-rstan/>之前擬合貝葉斯邏輯回歸模型</a>時，使用的結果變量是 <code>Y</code>，也就是實際出勤課時數。但是本小節我們用 <code>M</code> 作爲結果變量。因爲總課時數是學生自己選課時的結果，也就是說學生本身的態度（是否喜歡打工，是否熱愛學習），可能本身左右了他/她到底會選多少課。背景知識假設是：喜歡多去打工的學生，選課可能態度消極，總課時數從開始可能就選的少。那麼像總選課時數這樣的非負（計數型）離散變量作爲結果變量的時候，<strong>泊松回歸模型是我們的第一選擇。</strong></p><div id=想象模型機制 class="section level2"><h2>想象模型機制</h2><p>如果使用<a href=https://wangcc.me/post/rstan-wonderful-r3/>上上節介紹的多重線性回歸模型</a>，那麼模型的預測變量的分佈便可能取到負數，這樣就不符合實際情況下“總選課時數”是非負（計數型）離散變量這一事實。這就需要把預測變量 <code>A</code> 和 <code>Score</code> 相加的線性模型 <span class="math inline">\((b_1 + b_2A + b_3Score)\)</span>，通過數學轉換限制在非負數範圍。假設平均總課時數是 <span class="math inline">\(\lambda\)</span>，我們認爲它服從均值是 <span class="math inline">\(\lambda\)</span> 的泊松分佈。關於泊松分佈的詳細知識，期望值和方差的推導可以參考<a href=https://wangcc.me/LSHTMlearningnote/poisson.html>學習筆記</a>。另外，非貝葉斯版本的一般性傳統泊松回歸模型可以參照學習筆記的<a href=https://wangcc.me/LSHTMlearningnote/poisson-regression.html>廣義線性回歸的泊松回歸模型章節</a>。</p><p>對泊松回歸模型略有瞭解的話應該很自然地想到，把結果變量限制在非負數範圍的標準鏈接方程是 <span class="math inline">\(\log(\lambda)\)</span>，或者在 Stan 模型中，我們更自然地把線性模型部分寫在指數模型中: <span class="math inline">\(\exp(b_1 + b_2A + b_3Score)\)</span>。</p></div><div id=寫下數學模型表達式 class="section level2"><h2>寫下數學模型表達式</h2><p><span class="math display">\[
+\begin{aligned}
+\lambda[n] & = \exp(b_1 + b_2A[n] + b_3Score[n]) & n = 1, \dots, N \\
+M[n] & \sim \text{Poisson}(\lambda[n]) & n = 1, \dots, N
+\end{aligned}
+\]</span></p><p>其中，</p><ul><li><span class="math inline">\(N\)</span>，是該數據中學生的人數；</li><li><span class="math inline">\(n\)</span>，是每名學生的標籤/編號（下標）；</li><li><span class="math inline">\(b_1, b_2, b_3\)</span> 是我們感興趣的參數。</li></ul></div><div id=把數學模型翻譯成-stan-模型代碼 class="section level2"><h2>把數學模型翻譯成 Stan 模型代碼</h2><pre><code>data {
+  int N; 
+  int&lt;lower=0, upper=1&gt; A[N]; 
+  real&lt;lower=0, upper=1&gt; Score[N]; 
+  int&lt;lower=0&gt; M[N];
+}
+
+parameters {
+  real b[3]; 
+}
+
+transformed parameters {
+  real lambda[N];
+  for (n in 1:N) {
+    lambda[n] = exp(b[1] + b[2]*A[n] + b[3]*Score[n]);
+  }
+}
+
+model {
+  for (n in 1:N) {
+    M[n] ~ poisson(lambda[n]); 
+  }
+}
+
+generated quantities {
+  int m_pred[N]; 
+  for (n in 1:N) {
+    m_pred[n] = poisson_rng(M[n], q[n]);
+  }
+}</code></pre><p>值得一提的是，在 Stan 中，提供了 <code>poisson_log(x)</code> 分佈函數，其實它等價於使用 <code>poisson(exp(x))</code>。除了更加接近我們熟悉的泊松回歸模型的數學表達式，避免了 <code>exp</code> 指數運算，計算結果穩定。於是我們還可以把上面的模型修改成：</p><pre><code>data {
+  int N; 
+  int&lt;lower=0, upper=1&gt; A[N]; 
+  real&lt;lower=0, upper=1&gt; Score[N]; 
+  int&lt;lower=0&gt; M[N];
+}
+
+parameters {
+  real b[3]; 
+}
+
+transformed parameters {
+  real lambda[N];
+  for (n in 1:N) {
+    lambda[n] = b[1] + b[2]*A[n] + b[3]*Score[n]；
+  }
+}
+
+model {
+  for (n in 1:N) {
+    M[n] ~ poisson_log(lambda[n]); 
+  }
+}
+
+generated quantities {
+  int m_pred[N]; 
+  for (n in 1:N) {
+    m_pred[n] = poisson_log_rng(M[n], q[n]);
+  }
+}</code></pre><p>運行它的代碼如下：</p><pre class=r><code>library(rstan)</code></pre><pre><code>## Loading required package: StanHeaders</code></pre><pre><code>## Loading required package: ggplot2</code></pre><pre><code>## rstan (Version 2.19.3, GitRev: 2e1f913d3ca3)</code></pre><pre><code>## For execution on a local, multicore CPU with excess RAM we recommend calling
+## options(mc.cores = parallel::detectCores()).
+## To avoid recompilation of unchanged Stan programs, we recommend calling
+## rstan_options(auto_write = TRUE)</code></pre><pre class=r><code>data &lt;- list(N=nrow(d), A=d$A, Score=d$Score/200, M=d$M)
+# fit &lt;- stan(file=&#39;model/model5-6.stan&#39;, data=data, seed=1234)
+fit &lt;- stan(file=&#39;stanfiles/model5-6b.stan&#39;, data=data, seed=1234, pars = c(&quot;b&quot;, &quot;lambda&quot;))</code></pre><pre><code>## 
+## SAMPLING FOR MODEL &#39;model5-6b&#39; NOW (CHAIN 1).
+## Chain 1: 
+## Chain 1: Gradient evaluation took 2e-05 seconds
+## Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.2 seconds.
+## Chain 1: Adjust your expectations accordingly!
+## Chain 1: 
+## Chain 1: 
+## Chain 1: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 1: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 1: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 1: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 1: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 1: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 1: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 1: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 1: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 1: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 1: 
+## Chain 1:  Elapsed Time: 0.113057 seconds (Warm-up)
+## Chain 1:                0.111411 seconds (Sampling)
+## Chain 1:                0.224468 seconds (Total)
+## Chain 1: 
+## 
+## SAMPLING FOR MODEL &#39;model5-6b&#39; NOW (CHAIN 2).
+## Chain 2: 
+## Chain 2: Gradient evaluation took 7e-06 seconds
+## Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.07 seconds.
+## Chain 2: Adjust your expectations accordingly!
+## Chain 2: 
+## Chain 2: 
+## Chain 2: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 2: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 2: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 2: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 2: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 2: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 2: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 2: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 2: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 2: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 2: 
+## Chain 2:  Elapsed Time: 0.107243 seconds (Warm-up)
+## Chain 2:                0.125844 seconds (Sampling)
+## Chain 2:                0.233087 seconds (Total)
+## Chain 2: 
+## 
+## SAMPLING FOR MODEL &#39;model5-6b&#39; NOW (CHAIN 3).
+## Chain 3: 
+## Chain 3: Gradient evaluation took 6e-06 seconds
+## Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.06 seconds.
+## Chain 3: Adjust your expectations accordingly!
+## Chain 3: 
+## Chain 3: 
+## Chain 3: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 3: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 3: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 3: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 3: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 3: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 3: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 3: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 3: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 3: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 3: 
+## Chain 3:  Elapsed Time: 0.111618 seconds (Warm-up)
+## Chain 3:                0.122729 seconds (Sampling)
+## Chain 3:                0.234347 seconds (Total)
+## Chain 3: 
+## 
+## SAMPLING FOR MODEL &#39;model5-6b&#39; NOW (CHAIN 4).
+## Chain 4: 
+## Chain 4: Gradient evaluation took 7e-06 seconds
+## Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.07 seconds.
+## Chain 4: Adjust your expectations accordingly!
+## Chain 4: 
+## Chain 4: 
+## Chain 4: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 4: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 4: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 4: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 4: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 4: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 4: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 4: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 4: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 4: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 4: 
+## Chain 4:  Elapsed Time: 0.116266 seconds (Warm-up)
+## Chain 4:                0.114301 seconds (Sampling)
+## Chain 4:                0.230567 seconds (Total)
+## Chain 4:</code></pre><pre class=r><code>fit</code></pre><pre><code>## Inference for Stan model: model5-6b.
+## 4 chains, each with iter=2000; warmup=1000; thin=1; 
+## post-warmup draws per chain=1000, total post-warmup draws=4000.
+## 
+##               mean se_mean   sd    2.5%     25%     50%     75%   97.5% n_eff
+## b[1]          3.58    0.00 0.09    3.41    3.52    3.58    3.64    3.77  1323
+## b[2]          0.26    0.00 0.04    0.18    0.23    0.26    0.29    0.34  1775
+## b[3]          0.29    0.00 0.14    0.00    0.19    0.28    0.39    0.57  1332
+## lambda[1]     3.68    0.00 0.05    3.59    3.65    3.68    3.71    3.77  1470
+## lambda[2]     4.05    0.00 0.03    3.98    4.03    4.05    4.07    4.11  2285
+## lambda[3]     3.76    0.00 0.03    3.70    3.74    3.76    3.78    3.81  2639
+## lambda[4]     3.97    0.00 0.04    3.89    3.94    3.97    3.99    4.04  1687
+## lambda[5]     4.07    0.00 0.04    3.99    4.04    4.07    4.10    4.14  1976
+## lambda[6]     3.77    0.00 0.03    3.71    3.75    3.77    3.79    3.83  2604
+## lambda[7]     3.74    0.00 0.03    3.68    3.72    3.74    3.76    3.79  2297
+## lambda[8]     4.05    0.00 0.03    3.98    4.03    4.05    4.08    4.12  2232
+## lambda[9]     3.79    0.00 0.03    3.72    3.77    3.79    3.81    3.85  2312
+## lambda[10]    3.79    0.00 0.03    3.72    3.77    3.79    3.81    3.85  2337
+## lambda[11]    4.04    0.00 0.03    3.98    4.02    4.04    4.07    4.11  2392
+## lambda[12]    3.78    0.00 0.03    3.72    3.76    3.78    3.80    3.83  2530
+## lambda[13]    4.01    0.00 0.03    3.95    3.99    4.01    4.03    4.07  2518
+## lambda[14]    3.74    0.00 0.03    3.68    3.72    3.74    3.76    3.79  2297
+## lambda[15]    3.74    0.00 0.03    3.68    3.72    3.74    3.76    3.79  2230
+## lambda[16]    3.98    0.00 0.03    3.92    3.96    3.99    4.01    4.05  1959
+## lambda[17]    3.74    0.00 0.03    3.69    3.72    3.74    3.76    3.80  2396
+## lambda[18]    3.70    0.00 0.04    3.62    3.67    3.70    3.72    3.77  1587
+## lambda[19]    3.84    0.00 0.05    3.74    3.81    3.84    3.88    3.95  1687
+## lambda[20]    4.07    0.00 0.04    3.99    4.04    4.07    4.09    4.14  2017
+## lambda[21]    3.97    0.00 0.04    3.89    3.94    3.97    3.99    4.04  1687
+## lambda[22]    4.00    0.00 0.03    3.94    3.98    4.00    4.02    4.06  2226
+## lambda[23]    3.99    0.00 0.03    3.93    3.97    4.00    4.02    4.06  2164
+## lambda[24]    4.05    0.00 0.03    3.98    4.02    4.05    4.07    4.11  2339
+## lambda[25]    4.01    0.00 0.03    3.95    3.99    4.01    4.03    4.07  2493
+## lambda[26]    4.03    0.00 0.03    3.97    4.01    4.03    4.05    4.08  2626
+## lambda[27]    3.75    0.00 0.03    3.69    3.73    3.75    3.77    3.80  2540
+## lambda[28]    3.75    0.00 0.03    3.69    3.73    3.75    3.77    3.80  2540
+## lambda[29]    3.81    0.00 0.04    3.73    3.78    3.81    3.84    3.89  1979
+## lambda[30]    3.74    0.00 0.03    3.69    3.72    3.74    3.76    3.80  2363
+## lambda[31]    4.08    0.00 0.04    3.99    4.05    4.08    4.11    4.16  1853
+## lambda[32]    3.95    0.00 0.05    3.85    3.92    3.95    3.98    4.04  1544
+## lambda[33]    4.04    0.00 0.03    3.98    4.02    4.04    4.06    4.10  2469
+## lambda[34]    4.02    0.00 0.03    3.96    4.00    4.02    4.04    4.08  2616
+## lambda[35]    3.76    0.00 0.03    3.70    3.74    3.76    3.78    3.81  2645
+## lambda[36]    3.77    0.00 0.03    3.71    3.75    3.77    3.79    3.82  2630
+## lambda[37]    3.99    0.00 0.03    3.93    3.97    3.99    4.01    4.06  2134
+## lambda[38]    3.74    0.00 0.03    3.68    3.72    3.74    3.76    3.79  2263
+## lambda[39]    3.71    0.00 0.04    3.64    3.68    3.71    3.73    3.78  1689
+## lambda[40]    3.71    0.00 0.04    3.63    3.68    3.71    3.73    3.78  1672
+## lambda[41]    3.76    0.00 0.03    3.71    3.75    3.76    3.78    3.82  2645
+## lambda[42]    3.77    0.00 0.03    3.71    3.75    3.77    3.79    3.83  2604
+## lambda[43]    3.75    0.00 0.03    3.70    3.74    3.75    3.77    3.81  2602
+## lambda[44]    3.79    0.00 0.03    3.72    3.77    3.79    3.82    3.86  2264
+## lambda[45]    3.84    0.00 0.05    3.74    3.81    3.84    3.88    3.94  1711
+## lambda[46]    3.73    0.00 0.03    3.67    3.71    3.73    3.75    3.79  2100
+## lambda[47]    3.65    0.00 0.06    3.54    3.61    3.65    3.69    3.77  1390
+## lambda[48]    3.79    0.00 0.03    3.73    3.77    3.79    3.82    3.86  2216
+## lambda[49]    3.72    0.00 0.03    3.66    3.70    3.72    3.74    3.78  1911
+## lambda[50]    3.98    0.00 0.03    3.92    3.96    3.99    4.01    4.05  1959
+## lp__       6896.60    0.03 1.18 6893.47 6896.04 6896.91 6897.47 6897.96  1368
+##            Rhat
+## b[1]          1
+## b[2]          1
+## b[3]          1
+## lambda[1]     1
+## lambda[2]     1
+## lambda[3]     1
+## lambda[4]     1
+## lambda[5]     1
+## lambda[6]     1
+## lambda[7]     1
+## lambda[8]     1
+## lambda[9]     1
+## lambda[10]    1
+## lambda[11]    1
+## lambda[12]    1
+## lambda[13]    1
+## lambda[14]    1
+## lambda[15]    1
+## lambda[16]    1
+## lambda[17]    1
+## lambda[18]    1
+## lambda[19]    1
+## lambda[20]    1
+## lambda[21]    1
+## lambda[22]    1
+## lambda[23]    1
+## lambda[24]    1
+## lambda[25]    1
+## lambda[26]    1
+## lambda[27]    1
+## lambda[28]    1
+## lambda[29]    1
+## lambda[30]    1
+## lambda[31]    1
+## lambda[32]    1
+## lambda[33]    1
+## lambda[34]    1
+## lambda[35]    1
+## lambda[36]    1
+## lambda[37]    1
+## lambda[38]    1
+## lambda[39]    1
+## lambda[40]    1
+## lambda[41]    1
+## lambda[42]    1
+## lambda[43]    1
+## lambda[44]    1
+## lambda[45]    1
+## lambda[46]    1
+## lambda[47]    1
+## lambda[48]    1
+## lambda[49]    1
+## lambda[50]    1
+## lp__          1
+## 
+## Samples were drawn using NUTS(diag_e) at Mon May 18 16:57:44 2020.
+## For each parameter, n_eff is a crude measure of effective sample size,
+## and Rhat is the potential scale reduction factor on split chains (at 
+## convergence, Rhat=1).</code></pre></div><div id=運行結果的解釋 class="section level2"><h2>運行結果的解釋</h2><pre><code>...{省略}...
+              mean se_mean   sd    2.5%     25%     50%     75%   97.5% n_eff Rhat
+b[1]          3.58    0.00 0.09    3.38    3.51    3.58    3.64    3.76  1373    1
+b[2]          0.26    0.00 0.04    0.18    0.24    0.26    0.29    0.35  1797    1
+b[3]          0.29    0.00 0.15    0.00    0.20    0.29    0.39    0.59  1422    1
+lambda[1]     3.68    0.00 0.05    3.58    3.65    3.68    3.71    3.77  1510    1
+...{省略}...</code></pre><p>我們把計算獲得的事後概率分佈均值放入前面寫下的數學表達式:</p><p><span class="math display">\[
+\begin{aligned}
+\lambda[n] & = \exp(3.58 + 0.26A[n] + 0.29Score[n]/200) & n = 1, \dots, N \\
+M[n] & \sim \text{Poisson}(\lambda[n]) & n = 1, \dots, N
+\end{aligned}
+\]</span></p><p>例如說，<code>Score = 150</code> 和 <code>Score = 50</code> 的兩名學生，如果對打工喜好態度相同的話，他們之間選課的總課時數之比爲：</p><p><span class="math display">\[
+\begin{aligned}
+\frac{M_\text{Score = 150}}{M_\text{Score = 50}} & = \frac{\exp(3.58 + 0.26A + 0.29\times\frac{150}{200})}{\exp(3.58 + 0.26A + 0.29\times\frac{50}{200})} \\
+& = \exp(0.29\times\frac{150-50}{200}) \approx 1.16
+\end{aligned}
+\]</span></p><p>也就是熱愛學習分數 <code>Score</code> 達到150的人和只有50的人相比，選課總課時數平均多 16%。相似地，喜歡打工 <code>A = 1</code> 的學生和不喜歡打工 <code>A = 0</code> 的學生選課總課時數之比爲 <span class="math inline">\(\exp(0.26)\approx1.30\)</span>。</p></div></div></div><time class="mt-12 mb-8 block text-xs text-gray-500 ltr:text-right rtl:text-left dark:text-gray-400" datetime=2019-07-11T00:00:00.000Z><span>Last updated on</span>
+Jul 11, 2019</time><div class="flex flex-wrap-reverse justify-between-reverse gap-y-2 mt-6"><div class=hb-tags><ul class="flex flex-wrap gap-2 text-sm"><li><a class="!no-underline bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg px-3 py-1.5" href=/tags/bayesian/>Bayesian</a></li><li><a class="!no-underline bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg px-3 py-1.5" href=/tags/medical-statistics/>Medical Statistics</a></li></ul></div></div><div class="container mx-auto prose prose-slate lg:prose-xl dark:prose-invert mt-5"><div class="max-w-prose print:hidden"><div class="flex justify-center"><a class="no-underline bg-primary-100 hover:bg-primary-300 text-primary-800 text-xs font-medium mr-2 px-2.5 py-0.5 lg:px-5 lg:py-2 rounded dark:bg-primary-900 dark:hover:bg-primary-700 dark:text-primary-300" href=/tags/bayesian/>Bayesian</a>
+<a class="no-underline bg-primary-100 hover:bg-primary-300 text-primary-800 text-xs font-medium mr-2 px-2.5 py-0.5 lg:px-5 lg:py-2 rounded dark:bg-primary-900 dark:hover:bg-primary-700 dark:text-primary-300" href=/tags/medical-statistics/>Medical Statistics</a></div><section class="flex flex-row flex-wrap justify-center pt-4 text-xl"><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fwangcc.me%2Fpost%2Fpoisson-stan%2F&amp;text=%E6%B3%8A%E6%9D%BE%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%B2%9D%E8%91%89%E6%96%AFStan%E5%AF%A6%E7%8F%BE" title=X aria-label=X id=share-link-x><svg style="height:1em" viewBox="0 0 512 512"><path fill="currentColor" d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwangcc.me%2Fpost%2Fpoisson-stan%2F&amp;t=%E6%B3%8A%E6%9D%BE%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%B2%9D%E8%91%89%E6%96%AFStan%E5%AF%A6%E7%8F%BE" title=Facebook aria-label=Facebook id=share-link-facebook><svg style="height:1em" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55.0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="mailto:?subject=%E6%B3%8A%E6%9D%BE%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%B2%9D%E8%91%89%E6%96%AFStan%E5%AF%A6%E7%8F%BE&amp;body=https%3A%2F%2Fwangcc.me%2Fpost%2Fpoisson-stan%2F" title=Email aria-label=Email id=share-link-email><svg style="height:1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M16.5 12a4.5 4.5.0 11-9 0 4.5 4.5.0 019 0zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 10-2.636 6.364M16.5 12V8.25"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://www.linkedin.com/shareArticle?url=https%3A%2F%2Fwangcc.me%2Fpost%2Fpoisson-stan%2F&amp;title=%E6%B3%8A%E6%9D%BE%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%B2%9D%E8%91%89%E6%96%AFStan%E5%AF%A6%E7%8F%BE" title=LinkedIn aria-label=LinkedIn id=share-link-linkedin><svg style="height:1em" height="1em" viewBox="0 0 448 512"><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5.0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6.0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3.0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2.0 38.5 17.3 38.5 38.5.0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6.0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2.0 79.7 44.3 79.7 101.9V416z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="whatsapp://send?text=%E6%B3%8A%E6%9D%BE%E5%9B%9E%E6%AD%B8%E6%A8%A1%E5%9E%8B%E7%9A%84%E8%B2%9D%E8%91%89%E6%96%AFStan%E5%AF%A6%E7%8F%BE%20https%3A%2F%2Fwangcc.me%2Fpost%2Fpoisson-stan%2F" title=WhatsApp aria-label=WhatsApp id=share-link-whatsapp><svg style="height:1em" viewBox="0 0 256 256" fill="currentColor"><path d="m187.58 144.84-32-16a8 8 0 00-8 .5l-14.69 9.8a40.55 40.55.0 01-16-16l9.8-14.69a8 8 0 00.5-8l-16-32A8 8 0 00104 64a40 40 0 00-40 40 88.1 88.1.0 0088 88 40 40 0 0040-40 8 8 0 00-4.42-7.16zM152 176a72.08 72.08.0 01-72-72 24 24 0 0119.29-23.54l11.48 23L101 118a8 8 0 00-.73 7.51 56.47 56.47.0 0030.15 30.15A8 8 0 00138 155l14.61-9.74 23 11.48A24 24 0 01152 176zM128 24A104 104 0 0036.18 176.88l-11.35 34.05a16 16 0 0020.24 20.24l34.05-11.35A104 104 0 10128 24zm0 192a87.87 87.87.0 01-44.06-11.81 8 8 0 00-6.54-.67L40 216l12.47-37.4a8 8 0 00-.66-6.54A88 88 0 11128 216z"/></svg></a></section><div class="flex pt-12 pb-4"><img class="mr-4 h-24 w-24 rounded-full" srcset="/authors/admin/avatar_hu_5b2beebff022746c.webp 96w, /authors/admin/avatar_hu_890ed2e0d7a62b59.webp 192w, /authors/admin/avatar_hu_efef04478075caa1.webp 288w, /authors/admin/avatar_hu_4ebc47172620f840.webp 384w" sizes=96px src=/authors/admin/avatar_hu_5b2beebff022746c.webp width=96 height=96 alt="王　超辰 - Chaochen Wang" loading=lazy><div class=place-self-center><div class="text-[0.6rem] uppercase leading-3 text-neutral-500 dark:text-neutral-400">Authors</div><div class="font-semibold leading-6 text-neutral-800 dark:text-neutral-300"><span class=inline-block><a href=https://wangcc.me/ class=no-underline>王　超辰 - Chaochen Wang</a></span></div><div class="text-sm font-bold text-neutral-700 dark:text-neutral-300">Real World Evidence Scientist</div><div class="text-sm text-neutral-700 dark:text-neutral-300">All models are wrong, but some are useful.</div><div class="text-2xl sm:text-lg pt-1"></div></div></div><div class="pt-1 no-prose w-full"><hr class="border-dotted border-neutral-300 dark:border-neutral-600"><div class="flex flex-col md:flex-row flex-nowrap justify-between gap-5 pt-2"><div><a class="group flex no-underline" href=/post/notes/><span class="mt-[-0.3rem] me-2 text-neutral-700 transition-transform group-hover:-translate-x-[2px] group-hover:text-primary-600 dark:text-neutral dark:group-hover:text-primary-400"><span class="ltr:inline rtl:hidden">&larr;</span></span>
+<span class="flex flex-col"><span class="mt-[0.1rem] leading-6 group-hover:underline group-hover:decoration-primary-500">受難者列傳筆記</span>
+<span class="mt-[0.1rem] text-xs text-neutral-500 dark:text-neutral-400">Jul 16, 2019</span></span></a></div><div><a class="group flex text-right no-underline" href=/post/do-you-hear-people-sing/><span class="flex flex-col"><span class="mt-[0.1rem] leading-6 group-hover:underline group-hover:decoration-primary-500">誰還未覺醒 | Do you hear people sing</span>
+<span class="mt-[0.1rem] text-xs text-neutral-500 dark:text-neutral-400">Jun 12, 2019
+</span></span><span class="mt-[-0.3rem] ms-2 text-neutral-700 transition-transform group-hover:-translate-x-[2px] group-hover:text-primary-600 dark:text-neutral dark:group-hover:text-primary-400"><span class=ltr:inline>&rarr;</span></span></a></div></div></div></div></div></main></article></div></div><div class=page-footer><footer class="container mx-auto flex flex-col justify-items-center text-sm leading-6 mt-24 mb-4 text-slate-700 dark:text-slate-200"><p class="powered-by text-center text-sm opacity-80 py-1">Made with <a class="underline hover:opacity-100" href="https://hugoblox.com?utm_source=site_footer&utm_medium=referral&utm_campaign=poweredby_oss&utm_content=brand_na" target=_blank rel=noopener data-hbx=poweredby_brand>Hugo Blox Builder</a> · © 2017-<span data-footer-year>2025</span> Chaochen Wang | 王超辰
+<a class="inline-flex items-center rounded px-2 py-0.5 border border-current ms-2 text-xs hover:opacity-100" href="https://hugoblox.com/start?utm_source=site_footer&amp;utm_medium=referral&amp;utm_campaign=poweredby_oss&amp;utm_content=cta_na" target=_blank rel=noopener data-hbx=poweredby_cta>Build your site →</a></p></footer></div><div id=hb-notification-container class="fixed top-20 right-4 z-[9999] pointer-events-none" aria-live=polite aria-atomic=true></div><button id=back-to-top class=back-to-top type=button aria-label="Back to top">
+<span style=font-size:1.25rem;line-height:1>↑</span>
+</button>
+<script>(function(){const e=()=>{const e=document.getElementById("back-to-top");if(!e)return;const t=()=>{const t=window.scrollY>300;e.classList.toggle("show",t)};t(),window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t,{passive:!0}),e.addEventListener("click",()=>{window.scrollTo({top:0,behavior:"smooth"})})};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",e,{once:!0}):e()})()</script></body></html>

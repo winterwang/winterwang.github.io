@@ -1,0 +1,510 @@
+<!doctype html><html lang=en-us dir=ltr data-wc-theme-default=system><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv=X-UA-Compatible content="IE=edge"><meta name=generator content="Hugo Blox Builder 0.9.0"><meta name=author content="王　超辰 - Chaochen Wang"><meta name=description content="Rstan 學習筆記 Chapter 5.2"><link rel=alternate hreflang=en-us href=https://wangcc.me/post/logistic-rstan/><link rel=stylesheet href=/css/themes/blue.min.css>
+    
+
+  
+  
+  
+  
+  
+  
+  
+    
+      
+        <link rel="stylesheet" href="/css/_entry.3a3ac06c18f4ad4762d6252ec8cf1084d509f550e4d6d16bd36e82ef188a1947.css" integrity="sha256-OjrAbBj0rUdi1iUuyM8QhNUJ9VDk1tFr026C7xiKGUc=" crossorigin="anonymous">
+      
+    
+  
+
+
+  
+<script src=/js/hb-head.min.4f709a77731090398c609176d6a8ca70c152ef89185db97631774ffe9011d746.js integrity="sha256-T3Cad3MQkDmMYJF21qjKcMFS74kYXbl2MXdP/pAR10Y=" crossorigin=anonymous></script><script>if(location.origin==="https://wangcc.me"){const t="G-8M88CLZG2D";window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date),gtag("config",t,{page_location:location.origin+location.pathname,page_referrer:"",allow_google_signals:!1,allow_ad_personalization_signals:!1});const e=document.createElement("script");e.async=!0,e.referrerPolicy="no-referrer",e.src="https://www.googletagmanager.com/gtag/js?id="+t,document.head.appendChild(e)}</script><link rel=icon type=image/png href=/media/icon_hu_ae00d4fa75888e87.png><link rel=apple-touch-icon type=image/png href=/media/icon_hu_5c952c875d8fd6ef.png><link rel=canonical href=https://wangcc.me/post/logistic-rstan/><meta property="twitter:card" content="summary"><meta property="og:site_name" content="Chaochen Wang - Be Ambitious"><meta property="og:url" content="https://wangcc.me/post/logistic-rstan/"><meta property="og:title" content="Rstan Wonderful R-(4) | Chaochen Wang - Be Ambitious"><meta property="og:description" content="Rstan 學習筆記 Chapter 5.2"><meta property="og:image" content="https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png"><meta property="twitter:image" content="https://wangcc.me/media/icon_hu_91cffef65fa39a1c.png"><meta property="og:locale" content="en-us"><meta property="article:published_time" content="2019-01-27T00:00:00+00:00"><meta property="article:modified_time" content="2019-01-27T00:00:00+00:00"><title>Rstan Wonderful R-(4) | Chaochen Wang - Be Ambitious</title><style>@font-face{font-family:inter var;font-style:normal;font-weight:100 900;font-display:swap;src:url(/dist/font/Inter.var.woff2)format(woff2)}</style><script defer src=/js/hugo-blox-en.min.7a2f49327757dacc92e41276f49533fb0a727d7f46d2719ef5a483d66942de13.js integrity="sha256-ei9JMndX2syS5BJ29JUz+wpyfX9G0nGe9aSD1mlC3hM="></script><style>:root{scroll-padding-top:var(--hb-header-offset,5.5rem)}body{padding-top:var(--hb-header-offset,5.5rem);transition:padding-top .2s ease}#site-header.header{position:fixed!important;top:0;left:0;right:0;z-index:999;width:100%;backdrop-filter:blur(6px);background-color:rgba(255,255,255,.97);box-shadow:0 10px 30px rgba(15,23,42,5%)}.dark #site-header.header{background-color:rgba(24,24,27,.97);box-shadow:0 10px 30px rgba(15,23,42,.45)}.resume-biography .bio-text{max-width:min(960px,90vw);margin-left:auto;margin-right:auto}@media(max-width:768px){.resume-biography .bio-text{max-width:100%;padding-left:1rem;padding-right:1rem}}.back-to-top{position:fixed;bottom:1.5rem;right:1.5rem;display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;border-radius:9999px;border:none;color:#fff;background:linear-gradient(160deg,var(--color-primary-600,#2563eb),var(--color-primary-500,#3b82f6));box-shadow:0 10px 30px rgba(15,23,42,.25);cursor:pointer;opacity:0;pointer-events:none;z-index:1100;transition:opacity .2s ease,transform .2s ease}.back-to-top:hover{transform:translateY(-3px)}.back-to-top.show{opacity:1;pointer-events:auto}.dark .back-to-top{background:linear-gradient(160deg,var(--color-primary-500,#3b82f6),var(--color-primary-400,#60a5fa));box-shadow:0 10px 30px rgba(15,23,42,.45)}@media(max-width:640px){.back-to-top{bottom:1rem;right:1rem;width:2.75rem;height:2.75rem}}.contact-form{margin-top:1.5rem}.contact-form label{display:block;margin-bottom:.5rem;font-weight:600}.contact-form input,.contact-form textarea{width:100%;margin-bottom:1rem;padding:.75rem 1rem;border-radius:.75rem;border:1px solid rgba(148,163,184,.5);background-color:rgba(255,255,255,.9);color:#0f172a;transition:border-color .2s ease,box-shadow .2s ease}.contact-form input:focus,.contact-form textarea:focus{border-color:var(--color-primary-500,#2563eb);box-shadow:0 0 0 3px rgba(37,99,235,.2);outline:none}.dark .contact-form input,.dark .contact-form textarea{background-color:rgba(17,24,39,.85);border-color:rgba(100,116,139,.5);color:#f8fafc}.dark .contact-form input:focus,.dark .contact-form textarea:focus{border-color:var(--color-primary-400,#60a5fa);box-shadow:0 0 0 3px rgba(96,165,250,.25)}.contact-form button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:9999px;font-weight:600;color:#fff;background:linear-gradient(90deg,var(--color-primary-600,#2563eb),var(--color-primary-500,#3b82f6));border:none;cursor:pointer;transition:transform .2s ease,opacity .2s ease}.contact-form button:hover{transform:translateY(-2px);opacity:.95}.contact-form button:active{transform:translateY(0);opacity:1}.contact-form+p{margin-top:.75rem;font-size:.9rem;color:rgba(100,116,139,.9)}.dark .contact-form+p{color:rgba(148,163,184,.9)}.support-options{display:flex;flex-wrap:wrap;align-items:flex-start;gap:1.5rem;margin:1.25rem 0}.support-option{flex:0 1 160px}.support-option-title{margin:0 0 .5rem;font-weight:600}.support-option-note{margin:.5rem 0 0;font-size:.85rem;color:rgba(100,116,139,.9)}.dark .support-option-note{color:rgba(148,163,184,.9)}.paypal-qr-code{width:160px;max-width:100%;height:auto}.wechat-qr-code{width:160px;max-width:100%;height:auto}.paypal-support-button{display:inline-block;margin:0}</style><script>document.addEventListener("DOMContentLoaded",function(){const e=document.getElementById("site-header");if(e){const t=()=>{const t=e.offsetHeight;document.documentElement.style.setProperty("--hb-header-offset",`${t}px`),document.body.style.paddingTop=`${t}px`};t(),window.addEventListener("resize",t,{passive:!0})}const t=(new Date).getFullYear();document.querySelectorAll("[data-footer-year]").forEach(e=>{e.textContent=t})})</script></head><body class="dark:bg-hb-dark dark:text-white page-wrapper" id=top><div id=page-bg></div><div class=page-header><header id=site-header class=header><nav class="navbar px-3 flex justify-start"><div class="order-0 h-full"><a class=navbar-brand href=/ title="Chaochen Wang - Be Ambitious"></a></div><input id=nav-toggle type=checkbox class=hidden>
+<label for=nav-toggle class="order-3 cursor-pointer flex items-center lg:hidden text-dark dark:text-white lg:order-1"><svg id="show-button" class="h-6 fill-current block" viewBox="0 0 20 20"><title>Open Menu</title><path d="M0 3h20v2H0V3zm0 6h20v2H0V9zm0 6h20v2H0V0z"/></svg>
+<svg id="hide-button" class="h-6 fill-current hidden" viewBox="0 0 20 20"><title>Close Menu</title><polygon points="11 9 22 9 22 11 11 11 11 22 9 22 9 11 -2 11 -2 9 9 9 9 -2 11 -2" transform="rotate(45 10 10)"/></svg></label><ul id=nav-menu class="navbar-nav order-3 hidden lg:flex w-full pb-6 lg:order-1 lg:w-auto lg:space-x-2 lg:pb-0 xl:space-x-8 justify-start"><li class=nav-item><a class=nav-link href=/#about>Home</a></li><li class=nav-item><a class=nav-link href=/#posts>Posts</a></li><li class=nav-item><a class=nav-link href=/#projects>Projects</a></li><li class=nav-item><a class=nav-link href=/#publications>Publications</a></li><li class=nav-item><a class=nav-link href=/#teaching>Teaching</a></li><li class=nav-item><a class=nav-link href=/learning/>I’m Learning</a></li><li class=nav-item><a class=nav-link href=/#slides>Slides</a></li><li class=nav-item><a class=nav-link href=/#contact>Contact</a></li></ul><div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0"><div class="px-3 text-black hover:text-primary-700 dark:text-white dark:hover:text-primary-300
+[&.active]:font-bold [&.active]:text-black/90 dark:[&.active]:text-white"><button class="theme-toggle mt-1" accesskey=t title=appearance>
+<svg id="moon" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="block dark:hidden"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg id="sun" width="24" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden dark:block"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></button></div></div></nav></header></div><div class="page-body my-10"><div class="mx-auto flex max-w-screen-xl"><nav class="hb-toc order-last hidden w-64 shrink-0 xl:block print:hidden px-4" aria-label="table of contents"></nav><article class="w-full break-words flex min-h-[calc(100vh-var(--navbar-height))] min-w-0 justify-center pb-8 pr-[calc(env(safe-area-inset-right)-1.5rem)]"><main class="w-full min-w-0 max-w-6xl px-6 pt-4 md:px-12"><h1 class="mt-2 text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Rstan Wonderful R-(4)</h1><div class="mt-4 mb-16"><div class="text-gray-500 dark:text-gray-300 text-sm flex items-center flex-wrap gap-y-2"><span class=mr-1>Jan 27, 2019</span>
+<span class=mx-1>·</span>
+<span class=mx-1>15 min read</span></div><div class=mt-3></div></div><div class="prose prose-slate lg:prose-xl dark:prose-invert"><script src=/rmarkdown-libs/header-attrs/header-attrs.js></script><div id=TOC><ul><li><a href=#邏輯回歸模型的-rstan-貝葉斯實現>邏輯回歸模型的 Rstan 貝葉斯實現</a></li><li><a href=#確定分析目的>確定分析目的</a></li><li><a href=#確認數據分佈>確認數據分佈</a></li><li><a href=#寫下數學模型表達式>寫下數學模型表達式</a></li><li><a href=#確認收斂效果>確認收斂效果</a></li></ul></div><div id=邏輯回歸模型的-rstan-貝葉斯實現 class="section level1"><h1>邏輯回歸模型的 Rstan 貝葉斯實現</h1><p>本小節使用的<a href=https://raw.githubusercontent.com/MatsuuraKentaro/RStanBook/master/chap05/input/data-attendance-2.txt>數據</a>，和前一節的出勤率數據很類似:</p><pre class=r><code>d &lt;- read.table(&quot;https://raw.githubusercontent.com/winterwang/RStanBook/master/chap05/input/data-attendance-2.txt&quot;, 
+                     sep = &quot;,&quot;, header = T)
+head(d)</code></pre><pre><code>##   PersonID A Score  M  Y
+## 1        1 0    69 43 38
+## 2        2 1   145 56 40
+## 3        3 0   125 32 24
+## 4        4 1    86 45 33
+## 5        5 1   158 33 23
+## 6        6 0   133 61 60</code></pre><p>其中，</p><ul><li><code>PersonID</code>: 是學生的編號；</li><li><code>A</code>, <code>Score</code>: 和之前一樣用來預測出勤率的兩個預測變量，分別是表示是否喜歡打工的 <code>A</code>，和表示對學習本身是否喜歡的評分 (滿分200)；</li><li><code>M</code>: 過去三個月內，該名學生一共需要上課的總課時數；</li><li><code>Y</code>: 過去三個月內，該名學生實際上出勤的課時數。</li></ul></div><div id=確定分析目的 class="section level1"><h1>確定分析目的</h1><p>需要回答的問題依然是，<span class="math inline">\(A, Score\)</span> 分別在多大程度上預測學生的出勤率？另外，我們希望知道的是，當需要修的課時數固定的事後，這兩個預測變量能準確提供 <span class="math inline">\(Y\)</span> 的多少信息？</p></div><div id=確認數據分佈 class="section level1"><h1>確認數據分佈</h1><pre class=r><code>library(ggplot2)
+library(GGally)
+
+set.seed(1)
+d &lt;- d[, -1]
+# d &lt;- read.csv(file=&#39;input/data-attendance-2.txt&#39;)[,-1]
+d$A &lt;- as.factor(d$A)
+d &lt;- transform(d, ratio=Y/M)
+N_col &lt;- ncol(d)
+ggp &lt;- ggpairs(d, upper=&#39;blank&#39;, diag=&#39;blank&#39;, lower=&#39;blank&#39;)
+
+for(i in 1:N_col) {
+  x &lt;- d[,i]
+  p &lt;- ggplot(data.frame(x, A=d$A), aes(x))
+  p &lt;- p + theme_bw(base_size=14)
+  p &lt;- p + theme(axis.text.x=element_text(angle=40, vjust=1, hjust=1))
+  if (class(x) == &#39;factor&#39;) {
+    p &lt;- p + geom_bar(aes(fill=A), color=&#39;grey20&#39;)
+  } else {
+    bw &lt;- (max(x)-min(x))/10
+    p &lt;- p + geom_histogram(aes(fill=A), color=&#39;grey20&#39;, binwidth=bw)
+    p &lt;- p + geom_line(eval(bquote(aes(y=..count..*.(bw)))), stat=&#39;density&#39;)
+  }
+  p &lt;- p + geom_label(data=data.frame(x=-Inf, y=Inf, label=colnames(d)[i]), aes(x=x, y=y, label=label), hjust=0, vjust=1)
+  p &lt;- p + scale_fill_manual(values=alpha(c(&#39;white&#39;, &#39;grey40&#39;), 0.5))
+  ggp &lt;- putPlot(ggp, p, i, i)
+}
+
+zcolat &lt;- seq(-1, 1, length=81)
+zcolre &lt;- c(zcolat[1:40]+1, rev(zcolat[41:81]))
+
+for(i in 1:(N_col-1)) {
+  for(j in (i+1):N_col) {
+    x &lt;- as.numeric(d[,i])
+    y &lt;- as.numeric(d[,j])
+    r &lt;- cor(x, y, method=&#39;spearman&#39;, use=&#39;pairwise.complete.obs&#39;)
+    zcol &lt;- lattice::level.colors(r, at=zcolat, col.regions=grey(zcolre))
+    textcol &lt;- ifelse(abs(r) &lt; 0.4, &#39;grey20&#39;, &#39;white&#39;)
+    ell &lt;- ellipse::ellipse(r, level=0.95, type=&#39;l&#39;, npoints=50, scale=c(.2, .2), centre=c(.5, .5))
+    p &lt;- ggplot(data.frame(ell), aes(x=x, y=y))
+    p &lt;- p + theme_bw() + theme(
+      plot.background=element_blank(),
+      panel.grid.major=element_blank(), panel.grid.minor=element_blank(),
+      panel.border=element_blank(), axis.ticks=element_blank()
+    )
+    p &lt;- p + geom_polygon(fill=zcol, color=zcol)
+    p &lt;- p + geom_text(data=NULL, x=.5, y=.5, label=100*round(r, 2), size=6, col=textcol)
+    ggp &lt;- putPlot(ggp, p, i, j)
+  }
+}
+
+for(j in 1:(N_col-1)) {
+  for(i in (j+1):N_col) {
+    x &lt;- d[,j]
+    y &lt;- d[,i]
+    p &lt;- ggplot(data.frame(x, y, gr=d$A), aes(x=x, y=y, fill=gr, shape=gr))
+    p &lt;- p + theme_bw(base_size=14)
+    p &lt;- p + theme(axis.text.x=element_text(angle=40, vjust=1, hjust=1))
+    if (class(x) == &#39;factor&#39;) {
+      p &lt;- p + geom_boxplot(aes(group=x), alpha=3/6, outlier.size=0, fill=&#39;white&#39;)
+      p &lt;- p + geom_point(position=position_jitter(w=0.4, h=0), size=2)
+    } else {
+      p &lt;- p + geom_point(size=2)
+    }
+    p &lt;- p + scale_shape_manual(values=c(21, 24))
+    p &lt;- p + scale_fill_manual(values=alpha(c(&#39;white&#39;, &#39;grey40&#39;), 0.5))
+    ggp &lt;- putPlot(ggp, p, i, j)
+  }
+}
+
+ggp</code></pre><div class=figure style=text-align:center><span id=fig:step1></span>
+<img src=/post/2019-01-27-logistic-rstan_files/figure-html/step1-1.png alt="三個變量的分佈觀察圖，相比之前增加了 $ratio = Y/M$ 列。" width=80%><p class=caption>Figure 1: 三個變量的分佈觀察圖，相比之前增加了 <span class="math inline">\(ratio = Y/M\)</span> 列。</p></div><p>從圖 <a href=#fig:step1>1</a> 還可以看出，由於總課時數越多，學生實際出勤的課時數也會越多所以 <span class="math inline">\(M, Y\)</span> 兩者之間理應有很強的正相關。另外可能可以推測的是 <span class="math inline">\(Ratio\)</span> 和是否愛學習的分數之間大概有可能有正相關，和是否喜歡打工之間大概可能有負相關。</p></div><div id=寫下數學模型表達式 class="section level1"><h1>寫下數學模型表達式</h1><p>在 Stan 的語法中，使用的是反邏輯函數 (inverse logit): <code>inv_logit</code> 來描述下面的邏輯回歸模型 5-4。</p><p><span class="math display">\[
+\begin{array}{l}
+q[n] = \text{inv_logit}(b_1 + b_2 A[n] + b_3Score[n]) & n = 1, 2, \dots, N \\
+Y[n] \sim \text{Binomial}(M[n], q[n]) & n = 1, 2, \dots, N \\
+\end{array}
+\]</span></p><p>上面的數學模型，可以被翻譯成下面的 Stan 語言:</p><pre><code>data {
+  int N; 
+  int&lt;lower=0, upper=1&gt; A[N]; 
+  real&lt;lower=0, upper=1&gt; Score[N]; 
+  int&lt;lower=0&gt; M[N];
+  int&lt;lower=0&gt; Y[N];
+}
+
+parameters {
+  real b1; 
+  real b2; 
+  real b3;
+}
+
+transformed parameters {
+  real q[N];
+  for (n in 1:N) {
+    q[n] = inv_logit(b1 + b2*A[n] + b3*Score[n]);
+  }
+}
+
+model {
+  for (n in 1:N) {
+    Y[n] ~ binomial(M[n], q[n]); 
+  }
+}
+
+generated quantities {
+  real y_pred[N]; 
+  for (n in 1:N) {
+    y_pred[n] = binomial_rng(M[n], q[n]);
+  }
+}
+</code></pre><p>下面的 R 代碼用來實現對上面 Stan 模型的擬合:</p><pre class=r><code>library(rstan)
+d &lt;- read.csv(file=&#39;https://raw.githubusercontent.com/winterwang/RStanBook/master/chap05/input/data-attendance-2.txt&#39;, header = T)
+data &lt;- list(N=nrow(d), A=d$A, Score=d$Score/200, M=d$M, Y=d$Y)
+fit &lt;- stan(file=&#39;stanfiles/model5-4.stan&#39;, data=data, seed=1234)</code></pre><pre><code>## 
+## SAMPLING FOR MODEL &#39;model5-4&#39; NOW (CHAIN 1).
+## Chain 1: 
+## Chain 1: Gradient evaluation took 1.9e-05 seconds
+## Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.19 seconds.
+## Chain 1: Adjust your expectations accordingly!
+## Chain 1: 
+## Chain 1: 
+## Chain 1: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 1: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 1: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 1: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 1: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 1: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 1: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 1: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 1: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 1: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 1: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 1: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 1: 
+## Chain 1:  Elapsed Time: 0.148218 seconds (Warm-up)
+## Chain 1:                0.146931 seconds (Sampling)
+## Chain 1:                0.295149 seconds (Total)
+## Chain 1: 
+## 
+## SAMPLING FOR MODEL &#39;model5-4&#39; NOW (CHAIN 2).
+## Chain 2: 
+## Chain 2: Gradient evaluation took 1e-05 seconds
+## Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.1 seconds.
+## Chain 2: Adjust your expectations accordingly!
+## Chain 2: 
+## Chain 2: 
+## Chain 2: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 2: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 2: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 2: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 2: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 2: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 2: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 2: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 2: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 2: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 2: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 2: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 2: 
+## Chain 2:  Elapsed Time: 0.140054 seconds (Warm-up)
+## Chain 2:                0.148312 seconds (Sampling)
+## Chain 2:                0.288366 seconds (Total)
+## Chain 2: 
+## 
+## SAMPLING FOR MODEL &#39;model5-4&#39; NOW (CHAIN 3).
+## Chain 3: 
+## Chain 3: Gradient evaluation took 9e-06 seconds
+## Chain 3: 1000 transitions using 10 leapfrog steps per transition would take 0.09 seconds.
+## Chain 3: Adjust your expectations accordingly!
+## Chain 3: 
+## Chain 3: 
+## Chain 3: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 3: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 3: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 3: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 3: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 3: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 3: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 3: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 3: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 3: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 3: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 3: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 3: 
+## Chain 3:  Elapsed Time: 0.151245 seconds (Warm-up)
+## Chain 3:                0.135369 seconds (Sampling)
+## Chain 3:                0.286614 seconds (Total)
+## Chain 3: 
+## 
+## SAMPLING FOR MODEL &#39;model5-4&#39; NOW (CHAIN 4).
+## Chain 4: 
+## Chain 4: Gradient evaluation took 8e-06 seconds
+## Chain 4: 1000 transitions using 10 leapfrog steps per transition would take 0.08 seconds.
+## Chain 4: Adjust your expectations accordingly!
+## Chain 4: 
+## Chain 4: 
+## Chain 4: Iteration:    1 / 2000 [  0%]  (Warmup)
+## Chain 4: Iteration:  200 / 2000 [ 10%]  (Warmup)
+## Chain 4: Iteration:  400 / 2000 [ 20%]  (Warmup)
+## Chain 4: Iteration:  600 / 2000 [ 30%]  (Warmup)
+## Chain 4: Iteration:  800 / 2000 [ 40%]  (Warmup)
+## Chain 4: Iteration: 1000 / 2000 [ 50%]  (Warmup)
+## Chain 4: Iteration: 1001 / 2000 [ 50%]  (Sampling)
+## Chain 4: Iteration: 1200 / 2000 [ 60%]  (Sampling)
+## Chain 4: Iteration: 1400 / 2000 [ 70%]  (Sampling)
+## Chain 4: Iteration: 1600 / 2000 [ 80%]  (Sampling)
+## Chain 4: Iteration: 1800 / 2000 [ 90%]  (Sampling)
+## Chain 4: Iteration: 2000 / 2000 [100%]  (Sampling)
+## Chain 4: 
+## Chain 4:  Elapsed Time: 0.144055 seconds (Warm-up)
+## Chain 4:                0.144297 seconds (Sampling)
+## Chain 4:                0.288352 seconds (Total)
+## Chain 4:</code></pre><pre class=r><code>fit</code></pre><pre><code>## Inference for Stan model: model5-4.
+## 4 chains, each with iter=2000; warmup=1000; thin=1; 
+## post-warmup draws per chain=1000, total post-warmup draws=4000.
+## 
+##                mean se_mean   sd     2.5%      25%      50%      75%    97.5%
+## b1             0.09    0.01 0.23    -0.33    -0.08     0.08     0.25     0.53
+## b2            -0.62    0.00 0.10    -0.82    -0.69    -0.62    -0.56    -0.44
+## b3             1.91    0.01 0.37     1.19     1.66     1.91     2.17     2.61
+## q[1]           0.68    0.00 0.02     0.63     0.66     0.68     0.70     0.73
+## q[2]           0.70    0.00 0.02     0.67     0.69     0.70     0.71     0.73
+## q[3]           0.78    0.00 0.01     0.76     0.77     0.78     0.79     0.81
+## q[4]           0.57    0.00 0.02     0.53     0.56     0.57     0.59     0.61
+## q[5]           0.73    0.00 0.02     0.69     0.71     0.73     0.74     0.76
+## q[6]           0.80    0.00 0.01     0.77     0.79     0.80     0.80     0.82
+## q[7]           0.76    0.00 0.01     0.73     0.75     0.76     0.77     0.78
+## q[8]           0.70    0.00 0.02     0.67     0.69     0.70     0.72     0.74
+## q[9]           0.81    0.00 0.01     0.79     0.81     0.82     0.82     0.84
+## q[10]          0.81    0.00 0.01     0.79     0.80     0.81     0.82     0.84
+## q[11]          0.69    0.00 0.02     0.66     0.68     0.69     0.70     0.72
+## q[12]          0.80    0.00 0.01     0.78     0.79     0.80     0.81     0.83
+## q[13]          0.64    0.00 0.02     0.61     0.63     0.64     0.65     0.67
+## q[14]          0.76    0.00 0.01     0.73     0.75     0.76     0.77     0.78
+## q[15]          0.76    0.00 0.01     0.73     0.75     0.76     0.76     0.78
+## q[16]          0.60    0.00 0.02     0.56     0.59     0.60     0.61     0.64
+## q[17]          0.76    0.00 0.01     0.74     0.76     0.76     0.77     0.79
+## q[18]          0.70    0.00 0.02     0.67     0.69     0.70     0.72     0.74
+## q[19]          0.86    0.00 0.02     0.83     0.85     0.86     0.88     0.89
+## q[20]          0.72    0.00 0.02     0.69     0.71     0.72     0.73     0.76
+## q[21]          0.57    0.00 0.02     0.53     0.56     0.57     0.59     0.61
+## q[22]          0.62    0.00 0.02     0.59     0.61     0.62     0.63     0.65
+## q[23]          0.62    0.00 0.02     0.58     0.61     0.62     0.63     0.65
+## q[24]          0.70    0.00 0.02     0.67     0.69     0.70     0.71     0.73
+## q[25]          0.64    0.00 0.02     0.61     0.63     0.64     0.65     0.67
+## q[26]          0.67    0.00 0.01     0.64     0.66     0.67     0.68     0.69
+## q[27]          0.77    0.00 0.01     0.75     0.76     0.77     0.78     0.80
+## q[28]          0.77    0.00 0.01     0.75     0.76     0.77     0.78     0.80
+## q[29]          0.84    0.00 0.01     0.81     0.83     0.84     0.85     0.86
+## q[30]          0.76    0.00 0.01     0.74     0.75     0.76     0.77     0.79
+## q[31]          0.74    0.00 0.02     0.70     0.73     0.74     0.75     0.78
+## q[32]          0.54    0.00 0.03     0.49     0.52     0.54     0.56     0.60
+## q[33]          0.69    0.00 0.02     0.66     0.68     0.69     0.70     0.72
+## q[34]          0.66    0.00 0.01     0.63     0.65     0.66     0.67     0.69
+## q[35]          0.78    0.00 0.01     0.76     0.78     0.78     0.79     0.81
+## q[36]          0.79    0.00 0.01     0.77     0.78     0.79     0.80     0.82
+## q[37]          0.62    0.00 0.02     0.58     0.60     0.62     0.63     0.65
+## q[38]          0.76    0.00 0.01     0.73     0.75     0.76     0.77     0.78
+## q[39]          0.72    0.00 0.02     0.69     0.71     0.72     0.73     0.75
+## q[40]          0.72    0.00 0.02     0.68     0.70     0.72     0.73     0.75
+## q[41]          0.79    0.00 0.01     0.77     0.78     0.79     0.80     0.81
+## q[42]          0.80    0.00 0.01     0.77     0.79     0.80     0.80     0.82
+## q[43]          0.78    0.00 0.01     0.75     0.77     0.78     0.79     0.80
+## q[44]          0.82    0.00 0.01     0.79     0.81     0.82     0.83     0.84
+## q[45]          0.86    0.00 0.02     0.83     0.85     0.86     0.87     0.89
+## q[46]          0.75    0.00 0.01     0.72     0.74     0.75     0.76     0.78
+## q[47]          0.64    0.00 0.03     0.58     0.62     0.64     0.66     0.70
+## q[48]          0.82    0.00 0.01     0.79     0.81     0.82     0.83     0.85
+## q[49]          0.74    0.00 0.02     0.71     0.73     0.74     0.75     0.77
+## q[50]          0.60    0.00 0.02     0.56     0.59     0.60     0.61     0.64
+## y_pred[1]     29.07    0.06 3.26    23.00    27.00    29.00    31.00    35.00
+## y_pred[2]     39.29    0.06 3.57    32.00    37.00    39.00    42.00    46.00
+## y_pred[3]     25.03    0.04 2.38    20.00    23.00    25.00    27.00    29.00
+## y_pred[4]     25.78    0.06 3.48    19.00    23.00    26.00    28.00    32.00
+## y_pred[5]     23.85    0.04 2.62    19.00    22.00    24.00    26.00    29.00
+## y_pred[6]     48.57    0.05 3.17    42.00    47.00    49.00    51.00    54.00
+## y_pred[7]     37.24    0.05 3.03    31.00    35.00    37.00    39.00    43.00
+## y_pred[8]     53.52    0.07 4.13    45.00    51.00    54.00    56.00    61.00
+## y_pred[9]     63.60    0.06 3.57    56.00    61.00    64.00    66.00    70.00
+## y_pred[10]    52.03    0.05 3.21    46.00    50.00    52.00    54.00    58.00
+## y_pred[11]    23.56    0.05 2.73    18.00    22.00    24.00    25.00    29.00
+## y_pred[12]    35.20    0.04 2.67    30.00    33.00    35.00    37.00    40.00
+## y_pred[13]    34.12    0.06 3.61    27.00    32.00    34.00    37.00    41.00
+## y_pred[14]    30.40    0.04 2.79    25.00    29.00    30.50    32.00    36.00
+## y_pred[15]    42.26    0.05 3.28    36.00    40.00    42.00    45.00    48.00
+## y_pred[16]    35.48    0.06 3.84    28.00    33.00    36.00    38.00    43.00
+## y_pred[17]    29.07    0.04 2.72    23.00    27.00    29.00    31.00    34.00
+## y_pred[18]    31.72    0.05 3.20    25.00    30.00    32.00    34.00    38.00
+## y_pred[19]    38.83    0.04 2.41    34.00    37.00    39.00    41.00    43.00
+## y_pred[20]    55.53    0.07 4.16    47.00    53.00    56.00    58.00    63.00
+## y_pred[21]    40.00    0.07 4.41    31.00    37.00    40.00    43.00    49.00
+## y_pred[22]    47.90    0.07 4.38    39.00    45.00    48.00    51.00    56.00
+## y_pred[23]    38.95    0.06 4.00    31.00    36.00    39.00    42.00    46.00
+## y_pred[24]    47.35    0.06 3.91    39.00    45.00    47.00    50.00    55.00
+## y_pred[25]    32.06    0.05 3.41    25.00    30.00    32.00    34.00    39.00
+## y_pred[26]    34.00    0.06 3.48    27.00    32.00    34.00    36.00    41.00
+## y_pred[27]    22.38    0.04 2.33    17.00    21.00    22.00    24.00    27.00
+## y_pred[28]    28.58    0.04 2.66    23.00    27.00    29.00    30.00    34.00
+## y_pred[29]    15.06    0.03 1.56    12.00    14.00    15.00    16.00    18.00
+## y_pred[30]    37.36    0.05 3.04    31.00    35.00    37.00    39.00    43.00
+## y_pred[31]    55.39    0.07 4.07    47.00    53.00    56.00    58.00    63.00
+## y_pred[32]     6.48    0.03 1.72     3.00     5.00     6.00     8.00    10.00
+## y_pred[33]    15.74    0.03 2.23    11.00    14.00    16.00    17.00    20.00
+## y_pred[34]    24.36    0.05 2.90    18.98    22.00    24.00    26.00    30.00
+## y_pred[35]    46.30    0.05 3.26    40.00    44.00    46.00    49.00    52.00
+## y_pred[36]    43.46    0.05 3.05    37.00    41.00    44.00    46.00    49.00
+## y_pred[37]    54.13    0.08 4.80    45.00    51.00    54.00    57.00    63.00
+## y_pred[38]    35.67    0.05 3.05    29.00    34.00    36.00    38.00    41.00
+## y_pred[39]    15.85    0.04 2.13    11.00    14.00    16.00    17.00    20.00
+## y_pred[40]    29.35    0.05 2.99    23.00    27.00    29.00    31.00    35.00
+## y_pred[41]    45.02    0.05 3.19    39.00    43.00    45.00    47.00    51.00
+## y_pred[42]    25.48    0.04 2.30    21.00    24.00    26.00    27.00    30.00
+## y_pred[43]    41.32    0.05 3.11    35.00    39.00    41.00    43.00    47.00
+## y_pred[44]    25.32    0.04 2.25    21.00    24.00    25.00    27.00    29.00
+## y_pred[45]    19.79    0.03 1.74    16.00    19.00    20.00    21.00    23.00
+## y_pred[46]    38.19    0.05 3.23    31.00    36.00    38.00    40.00    44.00
+## y_pred[47]    14.04    0.04 2.40     9.00    12.00    14.00    16.00    19.00
+## y_pred[48]    31.19    0.04 2.42    26.00    30.00    31.00    33.00    36.00
+## y_pred[49]    16.95    0.03 2.12    12.00    16.00    17.00    18.00    21.00
+## y_pred[50]    40.32    0.07 4.27    32.00    37.00    40.00    43.00    48.03
+## lp__       -1389.42    0.04 1.21 -1392.48 -1390.00 -1389.12 -1388.51 -1387.97
+##            n_eff Rhat
+## b1          1238 1.01
+## b2          1892 1.00
+## b3          1161 1.01
+## q[1]        1504 1.01
+## q[2]        2126 1.00
+## q[3]        2604 1.00
+## q[4]        1454 1.00
+## q[5]        1799 1.00
+## q[6]        2443 1.00
+## q[7]        2449 1.00
+## q[8]        2065 1.00
+## q[9]        1992 1.00
+## q[10]       2036 1.00
+## q[11]       2258 1.00
+## q[12]       2332 1.00
+## q[13]       2512 1.00
+## q[14]       2449 1.00
+## q[15]       2389 1.00
+## q[16]       1727 1.00
+## q[17]       2528 1.00
+## q[18]       1667 1.00
+## q[19]       1350 1.01
+## q[20]       1839 1.00
+## q[21]       1454 1.00
+## q[22]       2083 1.00
+## q[23]       1989 1.00
+## q[24]       2191 1.00
+## q[25]       2480 1.00
+## q[26]       2618 1.00
+## q[27]       2611 1.00
+## q[28]       2611 1.00
+## q[29]       1588 1.00
+## q[30]       2504 1.00
+## q[31]       1684 1.00
+## q[32]       1329 1.01
+## q[33]       2360 1.00
+## q[34]       2628 1.00
+## q[35]       2591 1.00
+## q[36]       2494 1.00
+## q[37]       1945 1.00
+## q[38]       2419 1.00
+## q[39]       1808 1.00
+## q[40]       1785 1.00
+## q[41]       2539 1.00
+## q[42]       2443 1.00
+## q[43]       2622 1.00
+## q[44]       1910 1.00
+## q[45]       1369 1.00
+## q[46]       2260 1.00
+## q[47]       1389 1.01
+## q[48]       1840 1.00
+## q[49]       2073 1.00
+## q[50]       1727 1.00
+## y_pred[1]   3373 1.00
+## y_pred[2]   3405 1.00
+## y_pred[3]   4073 1.00
+## y_pred[4]   3876 1.00
+## y_pred[5]   3753 1.00
+## y_pred[6]   4028 1.00
+## y_pred[7]   3672 1.00
+## y_pred[8]   3782 1.00
+## y_pred[9]   3937 1.00
+## y_pred[10]  3629 1.00
+## y_pred[11]  3662 1.00
+## y_pred[12]  3836 1.00
+## y_pred[13]  3918 1.00
+## y_pred[14]  3986 1.00
+## y_pred[15]  3819 1.00
+## y_pred[16]  3824 1.00
+## y_pred[17]  4008 1.00
+## y_pred[18]  3713 1.00
+## y_pred[19]  3338 1.00
+## y_pred[20]  3292 1.00
+## y_pred[21]  3463 1.00
+## y_pred[22]  3943 1.00
+## y_pred[23]  3884 1.00
+## y_pred[24]  3653 1.00
+## y_pred[25]  4050 1.00
+## y_pred[26]  3863 1.00
+## y_pred[27]  3952 1.00
+## y_pred[28]  3686 1.00
+## y_pred[29]  3824 1.00
+## y_pred[30]  3953 1.00
+## y_pred[31]  3577 1.00
+## y_pred[32]  3957 1.00
+## y_pred[33]  4101 1.00
+## y_pred[34]  3888 1.00
+## y_pred[35]  3968 1.00
+## y_pred[36]  3967 1.00
+## y_pred[37]  3709 1.00
+## y_pred[38]  3809 1.00
+## y_pred[39]  3665 1.00
+## y_pred[40]  3418 1.00
+## y_pred[41]  3991 1.00
+## y_pred[42]  4050 1.00
+## y_pred[43]  4147 1.00
+## y_pred[44]  3604 1.00
+## y_pred[45]  3786 1.00
+## y_pred[46]  3640 1.00
+## y_pred[47]  2938 1.00
+## y_pred[48]  3762 1.00
+## y_pred[49]  4067 1.00
+## y_pred[50]  3501 1.00
+## lp__        1107 1.00
+## 
+## Samples were drawn using NUTS(diag_e) at Mon May 18 16:53:57 2020.
+## For each parameter, n_eff is a crude measure of effective sample size,
+## and Rhat is the potential scale reduction factor on split chains (at 
+## convergence, Rhat=1).</code></pre><p>把獲得的參數事後樣本的均值代入上面的數學模型中可得:</p><p><span class="math display">\[
+\begin{array}{l}
+q[n] = \text{inv_logit}(0.09 - 0.62 A[n] + 1.90Score[n]) & n = 1, 2, \dots, N \\
+Y[n] \sim \text{Binomial}(M[n], q[n]) & n = 1, 2, \dots, N \\
+\end{array}
+\]</span></p></div><div id=確認收斂效果 class="section level1"><h1>確認收斂效果</h1><pre class=r><code>library(bayesplot)
+
+color_scheme_set(&quot;mix-brightblue-gray&quot;)
+
+posterior2 &lt;- rstan::extract(fit, inc_warmup = TRUE, permuted = FALSE)
+
+p &lt;- mcmc_trace(posterior2, n_warmup = 0, pars = c(&quot;b1&quot;, &quot;b2&quot;, &quot;b3&quot;, &quot;lp__&quot;),
+                facet_args = list(nrow = 2, labeller = label_parsed))
+p</code></pre><div class=figure style=text-align:center><span id=fig:step53></span>
+<img src=/post/2019-01-27-logistic-rstan_files/figure-html/step53-1.png alt="用 bayesplot包數繪製的模型5-3的MCMC鏈式軌跡圖 (trace plot)。" width=80%><p class=caption>Figure 2: 用 bayesplot包數繪製的模型5-3的MCMC鏈式軌跡圖 (trace plot)。</p></div><pre class=r><code>ms &lt;- rstan::extract(fit)
+
+d_qua &lt;- t(apply(ms$y_pred, 2, quantile, prob=c(0.1, 0.5, 0.9)))
+colnames(d_qua) &lt;- c(&#39;p10&#39;, &#39;p50&#39;, &#39;p90&#39;)
+d_qua &lt;- data.frame(d, d_qua)
+d_qua$A &lt;- as.factor(d_qua$A)
+
+p &lt;- ggplot(data=d_qua, aes(x=Y, y=p50, ymin=p10, ymax=p90, shape=A, fill=A))
+p &lt;- p + theme_bw(base_size=18) + theme(legend.key.height=grid::unit(2.5,&#39;line&#39;))
+p &lt;- p + coord_fixed(ratio=1, xlim=c(5, 70), ylim=c(5, 70))
+p &lt;- p + geom_pointrange(size=0.8, color=&#39;grey5&#39;)
+p &lt;- p + geom_abline(aes(slope=1, intercept=0), color=&#39;black&#39;, alpha=3/5, linetype=&#39;31&#39;)
+p &lt;- p + scale_shape_manual(values=c(21, 24))
+p &lt;- p + scale_fill_manual(values=c(&#39;white&#39;, &#39;grey70&#39;))
+p &lt;- p + labs(x=&#39;Observed&#39;, y=&#39;Predicted&#39;)
+p &lt;- p + scale_x_continuous(breaks=seq(from=0, to=70, by=20))
+p &lt;- p + scale_y_continuous(breaks=seq(from=0, to=70, by=20))
+p</code></pre><div class=figure style=text-align:center><span id=fig:fig58></span>
+<img src=/post/2019-01-27-logistic-rstan_files/figure-html/fig58-1.png alt=觀測值(x)，和預測值(y)的散點圖，以及預測值的80%預測區間。 width=80%><p class=caption>Figure 3: 觀測值(x)，和預測值(y)的散點圖，以及預測值的80%預測區間。</p></div></div></div><time class="mt-12 mb-8 block text-xs text-gray-500 ltr:text-right rtl:text-left dark:text-gray-400" datetime=2019-01-27T00:00:00.000Z><span>Last updated on</span>
+Jan 27, 2019</time><div class="flex flex-wrap-reverse justify-between-reverse gap-y-2 mt-6"><div class=hb-tags><ul class="flex flex-wrap gap-2 text-sm"><li><a class="!no-underline bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg px-3 py-1.5" href=/tags/bayesian/>Bayesian</a></li><li><a class="!no-underline bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg px-3 py-1.5" href=/tags/medical-statistics/>Medical Statistics</a></li></ul></div></div><div class="container mx-auto prose prose-slate lg:prose-xl dark:prose-invert mt-5"><div class="max-w-prose print:hidden"><div class="flex justify-center"><a class="no-underline bg-primary-100 hover:bg-primary-300 text-primary-800 text-xs font-medium mr-2 px-2.5 py-0.5 lg:px-5 lg:py-2 rounded dark:bg-primary-900 dark:hover:bg-primary-700 dark:text-primary-300" href=/tags/bayesian/>Bayesian</a>
+<a class="no-underline bg-primary-100 hover:bg-primary-300 text-primary-800 text-xs font-medium mr-2 px-2.5 py-0.5 lg:px-5 lg:py-2 rounded dark:bg-primary-900 dark:hover:bg-primary-700 dark:text-primary-300" href=/tags/medical-statistics/>Medical Statistics</a></div><section class="flex flex-row flex-wrap justify-center pt-4 text-xl"><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fwangcc.me%2Fpost%2Flogistic-rstan%2F&amp;text=Rstan+Wonderful+R-%284%29" title=X aria-label=X id=share-link-x><svg style="height:1em" viewBox="0 0 512 512"><path fill="currentColor" d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://www.facebook.com/sharer.php?u=https%3A%2F%2Fwangcc.me%2Fpost%2Flogistic-rstan%2F&amp;t=Rstan+Wonderful+R-%284%29" title=Facebook aria-label=Facebook id=share-link-facebook><svg style="height:1em" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55.0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="mailto:?subject=Rstan%20Wonderful%20R-%284%29&amp;body=https%3A%2F%2Fwangcc.me%2Fpost%2Flogistic-rstan%2F" title=Email aria-label=Email id=share-link-email><svg style="height:1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M16.5 12a4.5 4.5.0 11-9 0 4.5 4.5.0 019 0zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 10-2.636 6.364M16.5 12V8.25"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="https://www.linkedin.com/shareArticle?url=https%3A%2F%2Fwangcc.me%2Fpost%2Flogistic-rstan%2F&amp;title=Rstan+Wonderful+R-%284%29" title=LinkedIn aria-label=LinkedIn id=share-link-linkedin><svg style="height:1em" height="1em" viewBox="0 0 448 512"><path fill="currentColor" d="M416 32H31.9C14.3 32 0 46.5.0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6.0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3.0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2.0 38.5 17.3 38.5 38.5.0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6.0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2.0 79.7 44.3 79.7 101.9V416z"/></svg>
+</a><a target=_blank rel=noopener class="m-1 rounded-md bg-neutral-300 p-1.5 text-neutral-700 hover:bg-primary-500 hover:text-neutral-300 dark:bg-neutral-700 dark:text-neutral-300 dark:hover:bg-primary-400 dark:hover:text-neutral-800" href="whatsapp://send?text=Rstan+Wonderful+R-%284%29%20https%3A%2F%2Fwangcc.me%2Fpost%2Flogistic-rstan%2F" title=WhatsApp aria-label=WhatsApp id=share-link-whatsapp><svg style="height:1em" viewBox="0 0 256 256" fill="currentColor"><path d="m187.58 144.84-32-16a8 8 0 00-8 .5l-14.69 9.8a40.55 40.55.0 01-16-16l9.8-14.69a8 8 0 00.5-8l-16-32A8 8 0 00104 64a40 40 0 00-40 40 88.1 88.1.0 0088 88 40 40 0 0040-40 8 8 0 00-4.42-7.16zM152 176a72.08 72.08.0 01-72-72 24 24 0 0119.29-23.54l11.48 23L101 118a8 8 0 00-.73 7.51 56.47 56.47.0 0030.15 30.15A8 8 0 00138 155l14.61-9.74 23 11.48A24 24 0 01152 176zM128 24A104 104 0 0036.18 176.88l-11.35 34.05a16 16 0 0020.24 20.24l34.05-11.35A104 104 0 10128 24zm0 192a87.87 87.87.0 01-44.06-11.81 8 8 0 00-6.54-.67L40 216l12.47-37.4a8 8 0 00-.66-6.54A88 88 0 11128 216z"/></svg></a></section><div class="flex pt-12 pb-4"><img class="mr-4 h-24 w-24 rounded-full" srcset="/authors/admin/avatar_hu_5b2beebff022746c.webp 96w, /authors/admin/avatar_hu_890ed2e0d7a62b59.webp 192w, /authors/admin/avatar_hu_efef04478075caa1.webp 288w, /authors/admin/avatar_hu_4ebc47172620f840.webp 384w" sizes=96px src=/authors/admin/avatar_hu_5b2beebff022746c.webp width=96 height=96 alt="王　超辰 - Chaochen Wang" loading=lazy><div class=place-self-center><div class="text-[0.6rem] uppercase leading-3 text-neutral-500 dark:text-neutral-400">Authors</div><div class="font-semibold leading-6 text-neutral-800 dark:text-neutral-300"><span class=inline-block><a href=https://wangcc.me/ class=no-underline>王　超辰 - Chaochen Wang</a></span></div><div class="text-sm font-bold text-neutral-700 dark:text-neutral-300">Real World Evidence Scientist</div><div class="text-sm text-neutral-700 dark:text-neutral-300">All models are wrong, but some are useful.</div><div class="text-2xl sm:text-lg pt-1"></div></div></div><div class="pt-1 no-prose w-full"><hr class="border-dotted border-neutral-300 dark:border-neutral-600"><div class="flex flex-col md:flex-row flex-nowrap justify-between gap-5 pt-2"><div><a class="group flex no-underline" href=/post/logistic-rstan2/><span class="mt-[-0.3rem] me-2 text-neutral-700 transition-transform group-hover:-translate-x-[2px] group-hover:text-primary-600 dark:text-neutral dark:group-hover:text-primary-400"><span class="ltr:inline rtl:hidden">&larr;</span></span>
+<span class="flex flex-col"><span class="mt-[0.1rem] leading-6 group-hover:underline group-hover:decoration-primary-500">Rstan Wonderful R-(5)</span>
+<span class="mt-[0.1rem] text-xs text-neutral-500 dark:text-neutral-400">Feb 3, 2019</span></span></a></div><div><a class="group flex text-right no-underline" href=/post/rstan-wonderful-r3/><span class="flex flex-col"><span class="mt-[0.1rem] leading-6 group-hover:underline group-hover:decoration-primary-500">Rstan Wonderful R-(3)</span>
+<span class="mt-[0.1rem] text-xs text-neutral-500 dark:text-neutral-400">Jan 22, 2019
+</span></span><span class="mt-[-0.3rem] ms-2 text-neutral-700 transition-transform group-hover:-translate-x-[2px] group-hover:text-primary-600 dark:text-neutral dark:group-hover:text-primary-400"><span class=ltr:inline>&rarr;</span></span></a></div></div></div></div></div></main></article></div></div><div class=page-footer><footer class="container mx-auto flex flex-col justify-items-center text-sm leading-6 mt-24 mb-4 text-slate-700 dark:text-slate-200"><p class="powered-by text-center text-sm opacity-80 py-1">Made with <a class="underline hover:opacity-100" href="https://hugoblox.com?utm_source=site_footer&utm_medium=referral&utm_campaign=poweredby_oss&utm_content=brand_na" target=_blank rel=noopener data-hbx=poweredby_brand>Hugo Blox Builder</a> · © 2017-<span data-footer-year>2025</span> Chaochen Wang | 王超辰
+<a class="inline-flex items-center rounded px-2 py-0.5 border border-current ms-2 text-xs hover:opacity-100" href="https://hugoblox.com/start?utm_source=site_footer&amp;utm_medium=referral&amp;utm_campaign=poweredby_oss&amp;utm_content=cta_na" target=_blank rel=noopener data-hbx=poweredby_cta>Build your site →</a></p></footer></div><div id=hb-notification-container class="fixed top-20 right-4 z-[9999] pointer-events-none" aria-live=polite aria-atomic=true></div><button id=back-to-top class=back-to-top type=button aria-label="Back to top">
+<span style=font-size:1.25rem;line-height:1>↑</span>
+</button>
+<script>(function(){const e=()=>{const e=document.getElementById("back-to-top");if(!e)return;const t=()=>{const t=window.scrollY>300;e.classList.toggle("show",t)};t(),window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("resize",t,{passive:!0}),e.addEventListener("click",()=>{window.scrollTo({top:0,behavior:"smooth"})})};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",e,{once:!0}):e()})()</script></body></html>
